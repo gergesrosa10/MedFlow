@@ -1,0 +1,17 @@
+@model MedFlow.ViewModels.Report.ReportCreateViewModel
+<h2>Send report</h2>
+@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
+@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
+<form asp-action="Create" method="post" style="max-width:420px">
+  <div asp-validation-summary="All" class="text-danger"></div>
+  <input type="hidden" asp-for="ReportedUserID" /><input type="hidden" asp-for="RequestID" />
+  <label asp-for="ReportType" class="form-label"></label>
+  <input asp-for="ReportType" class="form-control" />
+  <span asp-validation-for="ReportType" class="text-danger d-block mb-2"></span>
+  <label asp-for="Description" class="form-label"></label>
+  <input asp-for="Description" class="form-control" />
+  <span asp-validation-for="Description" class="text-danger d-block mb-2"></span>
+  <button class="btn btn-danger mt-2">Send report</button>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

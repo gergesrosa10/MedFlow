@@ -1,0 +1,16 @@
+@model List<MedFlow.Models.Report>
+<h2>Reports</h2>
+<a asp-action="Index">Users</a>
+<table class="table">
+  <tr><th>By</th><th>Against</th><th>Request</th><th>Type</th><th>Description</th><th>Status</th><th></th></tr>
+  @foreach (var r in Model)
+  {
+    <tr><td>@r.Reporter.FullName</td><td>@r.ReportedUser?.FullName</td><td>@r.RequestID</td>
+      <td>@r.ReportType</td><td>@r.Description</td><td>@r.ReportStatus</td>
+      <td><form asp-action="ReviewReport" method="post">
+        <input type="hidden" name="id" value="@r.ReportID" />
+        <button name="status" value="Resolved" class="btn btn-sm btn-success">Resolve</button>
+        <button name="status" value="Rejected" class="btn btn-sm btn-outline-secondary">Reject</button>
+      </form></td></tr>
+  }
+</table>

@@ -1,0 +1,22 @@
+@model MedFlow.ViewModels.Account.RegisterViewModel
+<h2>Register</h2>
+@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
+@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
+<form asp-action="Register" method="post" style="max-width:420px">
+  <div asp-validation-summary="All" class="text-danger"></div>
+  <label asp-for="FullName" class="form-label"></label>
+  <input asp-for="FullName" class="form-control" />
+  <span asp-validation-for="FullName" class="text-danger d-block mb-2"></span>
+  <label asp-for="Email" class="form-label"></label>
+  <input asp-for="Email" class="form-control" />
+  <span asp-validation-for="Email" class="text-danger d-block mb-2"></span>
+  <label asp-for="Password" class="form-label"></label>
+  <input asp-for="Password" class="form-control" />
+  <span asp-validation-for="Password" class="text-danger d-block mb-2"></span>
+  <label asp-for="ConfirmPassword" class="form-label"></label>
+  <input asp-for="ConfirmPassword" class="form-control" />
+  <span asp-validation-for="ConfirmPassword" class="text-danger d-block mb-2"></span>
+  <button class="btn btn-danger mt-2">Register</button>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

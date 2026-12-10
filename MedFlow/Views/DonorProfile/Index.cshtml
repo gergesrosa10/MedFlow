@@ -1,0 +1,18 @@
+@model MedFlow.ViewModels.DonorProfile.DonorProfileFormViewModel
+<h2>Donor profile</h2>
+@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
+@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
+<p>A donor profile is not proof of medical eligibility.</p>
+<form asp-action="Save" method="post" style="max-width:420px">
+  <label class="form-label">Blood type</label>
+  <select asp-for="BloodTypeID" asp-items="Model.BloodTypes" class="form-select"><option value="">Choose</option></select>
+  <span asp-validation-for="BloodTypeID" class="text-danger d-block"></span>
+  <button class="btn btn-danger mt-2">Save</button>
+</form>
+@if (ViewData["Status"] != null)
+{
+  <form asp-action="ToggleStatus" method="post" class="mt-3">
+    <span>Status: @ViewData["Status"]</span>
+    <button class="btn btn-outline-secondary">Change</button>
+  </form>
+}
