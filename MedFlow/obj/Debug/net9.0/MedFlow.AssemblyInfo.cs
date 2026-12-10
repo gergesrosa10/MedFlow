@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MedFlow")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+15e3d6d57edf89dd40fc927e077677339fb6ac59")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+636de330b8166fe8a23f2762bb6503891fdec2b2")]
 [assembly: System.Reflection.AssemblyProductAttribute("MedFlow")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MedFlow")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

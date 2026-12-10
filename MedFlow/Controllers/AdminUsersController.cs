@@ -30,7 +30,7 @@ public class AdminUsersController(ApplicationDbContext db, UserManager<Applicati
     }
 
     public async Task<IActionResult> Reports() =>
-        View(await db.Set<Report>().Include(r => r.Reporter).Include(r => r.ReportedUser)
+        View(await db.Set<Report>().Include(r => r.ReporterUser).Include(r => r.ReportedUser)
             .OrderByDescending(r => r.CreatedAt).ToListAsync());
 
     [HttpPost, ValidateAntiForgeryToken]

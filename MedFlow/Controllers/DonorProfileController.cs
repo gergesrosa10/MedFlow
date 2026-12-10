@@ -30,7 +30,7 @@ public class DonorProfileController(ApplicationDbContext db, UserManager<Applica
     public async Task<IActionResult> Index()
     {
         var p = await Mine();
-        return await Form(new DonorProfileFormViewModel { BloodTypeID = p?.BloodTypeID }, p);
+        return await Form(new DonorProfileFormViewModel { BloodTypeID = p?.BloodtypeID }, p);
     }
 
     // Creates the profile the first time, updates it afterwards.
@@ -45,7 +45,7 @@ public class DonorProfileController(ApplicationDbContext db, UserManager<Applica
             p = new DonorProfile { UserID = int.Parse(users.GetUserId(User)!) };
             db.Add(p);
         }
-        p.BloodTypeID = m.BloodTypeID!.Value;
+        p.BloodtypeID = m.BloodTypeID!.Value;
         p.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         TempData["Message"] = "Donor profile saved.";
