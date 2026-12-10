@@ -1,0 +1,27 @@
+@model MedFlow.ViewModels.Inventory.InventoryFormViewModel
+@{
+    ViewData["Title"] = "Update inventory";
+}
+
+<h2>Update inventory: @Model.BloodTypeName</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.InventoryID" method="post" style="max-width:420px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <input type="hidden" asp-for="InventoryID" />
+    <input type="hidden" asp-for="BloodTypeID" />
+    <input type="hidden" asp-for="BloodTypeName" />
+
+    <label asp-for="AvailableQuantity" class="form-label"></label>
+    <input asp-for="AvailableQuantity" class="form-control" />
+    <span asp-validation-for="AvailableQuantity" class="text-danger d-block mb-2"></span>
+
+    <label asp-for="QuantityUnit" class="form-label"></label>
+    <input asp-for="QuantityUnit" class="form-control" />
+    <span asp-validation-for="QuantityUnit" class="text-danger d-block mb-2"></span>
+
+    <button class="btn btn-danger mt-2">Save</button>
+    <a asp-action="Index" class="btn btn-link mt-2">Cancel</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
