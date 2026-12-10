@@ -1,9 +1,11 @@
 using MedFlow.Models.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MedFlow.Models
 {
     public class AppointmentSlot
     {
+        [Key]
         public int SlotID { get; set; }
 
         // FK -> Organization

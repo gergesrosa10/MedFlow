@@ -5,6 +5,7 @@ namespace MedFlow.Models
 {
     public class MedicalFacility
     {
+        [Key]
         public int FacilityID { get; set; }
 
         [Required, MaxLength(200)]
@@ -22,7 +23,6 @@ namespace MedFlow.Models
         public bool IsRegisteredOnPlatform { get; set; }
 
         // Nullable FK -> Organization (NULL = external facility, not on MedFlow)
-        public int? OrganizationID { get; set; }
         public Organization? Organization { get; set; }
 
         public FacilityStatus FacilityStatus { get; set; } = FacilityStatus.Active;

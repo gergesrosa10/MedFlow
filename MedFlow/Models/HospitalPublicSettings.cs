@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace MedFlow.Models
 {
     public class HospitalPublicSettings
     {
+        [Key]
         public int SettingID { get; set; }
 
         // FK -> Organization

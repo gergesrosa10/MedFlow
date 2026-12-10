@@ -1,9 +1,11 @@
 ﻿using MedFlow.Models.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MedFlow.Models
 {
     public class DonorResponse
     {
+        [Key]
         public int ResponseID { get; set; }
 
         // FK -> IndividualBloodRequest

@@ -8,7 +8,7 @@ namespace MedFlow.Models
         public string FullName { get; set; } = null!;
 
         public string? ProfileImage { get; set; }
-        public AccountStatus AccountStatus { get; set; }
+        public AccountStatus AccountStatus { get; set; } = AccountStatus.Active;
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
