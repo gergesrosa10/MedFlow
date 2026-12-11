@@ -1,0 +1,49 @@
+@model MedFlow.ViewModels.Appointment.BookAppointmentViewModel
+@{
+    ViewData["Title"] = "Confirm booking";
+}
+
+<h2>Confirm your booking</h2>
+
+<partial name="_Alerts" />
+
+<dl class="row" style="max-width:520px">
+    <dt class="col-sm-4">Type</dt>
+    <dd class="col-sm-8">@(Model.IsRequestBased ? "Request-based donation" : "General voluntary donation")</dd>
+
+    @if (Model.RequestSummary != null)
+    {
+        <dt class="col-sm-4">Blood request</dt>
+        <dd class="col-sm-8">@Model.RequestSummary</dd>
+    }
+
+    <dt class="col-sm-4">Organization</dt>
+    <dd class="col-sm-8">@Model.OrganizationName</dd>
+
+    @if (Model.Location != null)
+    {
+        <dt class="col-sm-4">Location</dt>
+        <dd class="col-sm-8">@Model.Location</dd>
+    }
+
+    <dt class="col-sm-4">Date</dt>
+    <dd class="col-sm-8">@Model.AppointmentDate.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-4">Time</dt>
+    <dd class="col-sm-8">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-4">Places left</dt>
+    <dd class="col-sm-8">@Model.AvailableCapacity</dd>
+</dl>
+
+<div class="alert alert-secondary" style="max-width:520px">
+    Your appointment starts as <strong>Pending</strong> until the facility confirms it.
+    Booking or confirmation does not guarantee medical eligibility or a successful donation.
+</div>
+
+<form asp-action="Book" method="post">
+    <input type="hidden" asp-for="SlotID" />
+    <input type="hidden" asp-for="RequestID" />
+    <button class="btn btn-danger">Confirm booking</button>
+    <a asp-action="AvailableSlots" asp-route-requestId="@Model.RequestID" class="btn btn-link">Back</a>
+</form>

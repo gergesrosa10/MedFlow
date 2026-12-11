@@ -1,0 +1,9 @@
+@{
+    var purpose = ViewData["Purpose"] as string ?? "use this page";
+    ViewData["Title"] = "Organization required";
+}
+
+<h2>@ViewData["Title"]</h2>
+<div class="alert alert-warning">
+    Your account is not linked to an approved organization, so you cannot @purpose.
+</div>

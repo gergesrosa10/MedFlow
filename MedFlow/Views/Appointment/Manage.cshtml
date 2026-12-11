@@ -1,0 +1,87 @@
+@model MedFlow.ViewModels.Appointment.ManageAppointmentViewModel
+@using MedFlow.Models.Enums
+@{
+    ViewData["Title"] = "Manage appointment";
+}
+
+<h2>Appointment #@Model.AppointmentID</h2>
+
+<partial name="_Alerts" />
+
+<dl class="row" style="max-width:560px">
+    <dt class="col-sm-4">Donor</dt>
+    <dd class="col-sm-8">@Model.DonorName</dd>
+
+    <dt class="col-sm-4">Blood type</dt>
+    <dd class="col-sm-8">@Model.DonorBloodType</dd>
+
+    <dt class="col-sm-4">Type</dt>
+    <dd class="col-sm-8">
+        @(Model.AppointmentType == AppointmentType.RequestBasedDonation ? "Request-based donation" : "General voluntary donation")
+        @if (Model.RequestID.HasValue)
+        {
+            <span class="text-muted">(blood request #@Model.RequestID)</span>
+        }
+    </dd>
+
+    <dt class="col-sm-4">Date</dt>
+    <dd class="col-sm-8">@Model.AppointmentDate.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-4">Time</dt>
+    <dd class="col-sm-8">@Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-4">Status</dt>
+    <dd class="col-sm-8">
+        <span class="badge @(Model.AppointmentStatus == AppointmentStatus.Confirmed ? "bg-success"
+                           : Model.AppointmentStatus == AppointmentStatus.Pending ? "bg-warning text-dark"
+                           : Model.AppointmentStatus == AppointmentStatus.Completed ? "bg-primary"
+                           : "bg-secondary")">@Model.AppointmentStatus</span>
+    </dd>
+
+    <dt class="col-sm-4">Booked (UTC)</dt>
+    <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+    <dt class="col-sm-4">Updated (UTC)</dt>
+    <dd class="col-sm-8">@Model.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+</dl>
+
+<div class="alert alert-secondary" style="max-width:560px">
+    Changing the status only updates this appointment. It does not change blood inventory and it is not
+    a medical confirmation of eligibility or of a donation.
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    @if (Model.CanConfirm)
+    {
+        <form asp-action="Confirm" asp-route-id="@Model.AppointmentID" method="post">
+            <button class="btn btn-success">Confirm</button>
+        </form>
+    }
+    @if (Model.CanComplete)
+    {
+        <form asp-action="Complete" asp-route-id="@Model.AppointmentID" method="post">
+            <button class="btn btn-primary">Mark as completed</button>
+        </form>
+    }
+    @if (Model.CanNoShow)
+    {
+        <form asp-action="NoShow" asp-route-id="@Model.AppointmentID" method="post">
+            <button class="btn btn-outline-secondary">Mark as no-show</button>
+        </form>
+    }
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.AppointmentID" method="post"
+              onsubmit="return confirm('Cancel this appointment? The donor will be notified.');">
+            <input type="hidden" name="fromManage" value="true" />
+            <button class="btn btn-outline-danger">Cancel appointment</button>
+        </form>
+    }
+</div>
+
+@if (Model.AppointmentStatus == AppointmentStatus.Confirmed && !Model.CanComplete)
+{
+    <p class="text-muted small">Completed and No-show can be set once the appointment time has started.</p>
+}
+
+<a asp-action="ManageAppointments" class="btn btn-link">Back to list</a>

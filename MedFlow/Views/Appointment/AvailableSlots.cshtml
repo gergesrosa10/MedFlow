@@ -1,0 +1,82 @@
+@model MedFlow.ViewModels.Appointment.AvailableSlotsViewModel
+@{
+    ViewData["Title"] = "Book a donation appointment";
+}
+
+<h2>Book a donation appointment</h2>
+
+<partial name="_Alerts" />
+
+@if (Model.ErrorMessage != null)
+{
+    <div class="alert alert-warning">@Model.ErrorMessage</div>
+}
+
+<p class="text-muted">
+    A booking does not guarantee medical eligibility. The facility assesses you before any donation.
+</p>
+
+<form asp-action="AvailableSlots" method="get" class="mb-3" style="max-width:520px">
+    <label for="requestId" class="form-label">What are you donating for?</label>
+    <div class="input-group">
+        <select id="requestId" name="requestId" class="form-select"
+                asp-items="@(new SelectList(Model.InterestedRequests, "Value", "Text", Model.RequestID?.ToString()))">
+            <option value="">General voluntary donation (no blood request)</option>
+        </select>
+        <button class="btn btn-outline-secondary">Show slots</button>
+    </div>
+    @if (!Model.InterestedRequests.Any())
+    {
+        <div class="form-text">To book for a specific blood request, first show interest in it.</div>
+    }
+</form>
+
+@if (Model.RequestID.HasValue)
+{
+    <div class="alert alert-info">Booking for blood request #@Model.RequestID.</div>
+}
+
+@if (!Model.Slots.Any())
+{
+    <p>No appointment slots are available right now.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Organization</th>
+                <th>Location</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Places left</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Slots)
+            {
+                <tr>
+                    <td>@s.OrganizationName</td>
+                    <td>@(s.Location ?? "-")</td>
+                    <td>@s.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.AvailableCapacity</td>
+                    <td>
+                        @if (s.AlreadyBooked)
+                        {
+                            <span class="badge bg-secondary">Already booked</span>
+                        }
+                        else
+                        {
+                            <a asp-action="Book" asp-route-slotId="@s.SlotID" asp-route-requestId="@Model.RequestID"
+                               class="btn btn-sm btn-danger">Book</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="MyAppointments" class="btn btn-link">My appointments</a>

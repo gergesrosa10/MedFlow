@@ -1,0 +1,67 @@
+@model List<MedFlow.ViewModels.Slot.SlotListViewModel>
+@using MedFlow.Models.Enums
+@{
+    ViewData["Title"] = "Appointment slots";
+}
+
+<h2>Appointment slots</h2>
+
+<partial name="_Alerts" />
+
+<a asp-action="Create" class="btn btn-danger mb-3">Add slot</a>
+<a asp-controller="Appointment" asp-action="ManageAppointments" class="btn btn-outline-secondary mb-3">Manage appointments</a>
+
+@if (!Model.Any())
+{
+    <p>No slots yet.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Capacity</th>
+                <th>Booked</th>
+                <th>Places left</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@s.StartTime.ToString("HH:mm") - @s.EndTime.ToString("HH:mm")</td>
+                    <td>@s.Capacity</td>
+                    <td>@s.BookedCount</td>
+                    <td>@s.AvailableCapacity</td>
+                    <td>
+                        <span class="badge @(s.SlotStatus == SlotStatus.Available ? "bg-success"
+                                           : s.SlotStatus == SlotStatus.Full ? "bg-warning text-dark"
+                                           : "bg-secondary")">@s.SlotStatus</span>
+                    </td>
+                    <td class="text-nowrap">
+                        @if (s.CanEdit)
+                        {
+                            <a asp-action="Edit" asp-route-id="@s.SlotID" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        }
+                        @if (s.CanDeactivate)
+                        {
+                            <form asp-action="Deactivate" asp-route-id="@s.SlotID" method="post" class="d-inline"
+                                  onsubmit="return confirm('Deactivate this slot? Donors will no longer be able to book it.');">
+                                <button class="btn btn-sm btn-outline-danger">Deactivate</button>
+                            </form>
+                        }
+                        else if (s.SlotStatus != SlotStatus.Inactive && s.ActiveBookings > 0)
+                        {
+                            <span class="text-muted small">@s.ActiveBookings active booking(s)</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

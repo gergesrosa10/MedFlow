@@ -1,0 +1,31 @@
+@model MedFlow.ViewModels.Slot.SlotFormViewModel
+@{
+    ViewData["Title"] = "Add slot";
+}
+
+<h2>Add appointment slot</h2>
+
+<form asp-action="Create" method="post" style="max-width:420px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <label asp-for="AppointmentDate" class="form-label"></label>
+    <input asp-for="AppointmentDate" class="form-control" />
+    <span asp-validation-for="AppointmentDate" class="text-danger d-block mb-2"></span>
+
+    <label asp-for="StartTime" class="form-label"></label>
+    <input asp-for="StartTime" class="form-control" />
+    <span asp-validation-for="StartTime" class="text-danger d-block mb-2"></span>
+
+    <label asp-for="EndTime" class="form-label"></label>
+    <input asp-for="EndTime" class="form-control" />
+    <span asp-validation-for="EndTime" class="text-danger d-block mb-2"></span>
+
+    <label asp-for="Capacity" class="form-label"></label>
+    <input asp-for="Capacity" class="form-control" />
+    <span asp-validation-for="Capacity" class="text-danger d-block mb-2"></span>
+
+    <button class="btn btn-danger mt-2">Save</button>
+    <a asp-action="Index" class="btn btn-link mt-2">Cancel</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

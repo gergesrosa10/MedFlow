@@ -1,0 +1,66 @@
+@model List<MedFlow.ViewModels.Appointment.ManageAppointmentViewModel>
+@using MedFlow.Models.Enums
+@{
+    ViewData["Title"] = "Manage appointments";
+    var current = ViewData["Status"] as AppointmentStatus?;
+}
+
+<h2>Manage appointments</h2>
+
+<partial name="_Alerts" />
+
+<div class="mb-3">
+    <a asp-action="ManageAppointments" class="btn btn-sm @(current == null ? "btn-secondary" : "btn-outline-secondary")">All</a>
+    @foreach (var st in Enum.GetValues<AppointmentStatus>())
+    {
+        <a asp-action="ManageAppointments" asp-route-status="@st"
+           class="btn btn-sm @(current == st ? "btn-secondary" : "btn-outline-secondary")">@st</a>
+    }
+    <a asp-controller="Slot" asp-action="Index" class="btn btn-sm btn-link">Slots</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p>No appointments found.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Donor</th>
+                <th>Blood type</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>@a.DonorName</td>
+                    <td>@a.DonorBloodType</td>
+                    <td>@a.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                    <td>
+                        @(a.AppointmentType == AppointmentType.RequestBasedDonation ? "Request-based" : "General")
+                        @if (a.RequestID.HasValue)
+                        {
+                            <div class="text-muted small">Request #@a.RequestID</div>
+                        }
+                    </td>
+                    <td>
+                        <span class="badge @(a.AppointmentStatus == AppointmentStatus.Confirmed ? "bg-success"
+                                           : a.AppointmentStatus == AppointmentStatus.Pending ? "bg-warning text-dark"
+                                           : a.AppointmentStatus == AppointmentStatus.Completed ? "bg-primary"
+                                           : "bg-secondary")">@a.AppointmentStatus</span>
+                    </td>
+                    <td><a asp-action="Manage" asp-route-id="@a.AppointmentID" class="btn btn-sm btn-outline-secondary">Manage</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

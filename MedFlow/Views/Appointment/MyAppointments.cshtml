@@ -1,0 +1,70 @@
+@model List<MedFlow.ViewModels.Appointment.MyAppointmentViewModel>
+@using MedFlow.Models.Enums
+@{
+    ViewData["Title"] = "My appointments";
+}
+
+<h2>My appointments</h2>
+
+<partial name="_Alerts" />
+
+<a asp-action="AvailableSlots" class="btn btn-danger mb-3">Book an appointment</a>
+
+@if (!Model.Any())
+{
+    <p>You have no appointments yet.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Organization</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td>
+                        @a.OrganizationName
+                        <div class="text-muted small">@a.OrganizationAddress</div>
+                    </td>
+                    <td>@a.AppointmentDate.ToString("yyyy-MM-dd")</td>
+                    <td>@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+                    <td>
+                        @(a.AppointmentType == AppointmentType.RequestBasedDonation ? "Request-based" : "General")
+                        @if (a.RequestID.HasValue)
+                        {
+                            <div class="text-muted small">Request #@a.RequestID</div>
+                        }
+                    </td>
+                    <td>
+                        <span class="badge @(a.AppointmentStatus == AppointmentStatus.Confirmed ? "bg-success"
+                                           : a.AppointmentStatus == AppointmentStatus.Pending ? "bg-warning text-dark"
+                                           : a.AppointmentStatus == AppointmentStatus.Completed ? "bg-primary"
+                                           : "bg-secondary")">@a.AppointmentStatus</span>
+                    </td>
+                    <td>
+                        @if (a.CanCancel)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@a.AppointmentID" method="post" class="d-inline"
+                                  onsubmit="return confirm('Cancel this appointment?');">
+                                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="text-muted small">
+        An appointment status records the booking only. It is not a medical confirmation of eligibility or of a donation.
+    </p>
+}

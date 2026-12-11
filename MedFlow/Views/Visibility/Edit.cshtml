@@ -1,0 +1,57 @@
+@model MedFlow.ViewModels.Visibility.VisibilitySettingsViewModel
+@{
+    ViewData["Title"] = "Public visibility";
+}
+
+<h2>Public visibility</h2>
+<p class="text-muted">@Model.OrganizationName</p>
+
+<partial name="_Alerts" />
+
+<p>
+    Choose which information about your organization may be shown publicly.
+    These settings only control what other people can see. Your inventory and organization
+    records are never changed or deleted by them.
+</p>
+
+@if (!Model.HasSavedSettings)
+{
+    <div class="alert alert-info">
+        You have not saved any settings yet. The values below are the defaults; they apply once you press Save.
+    </div>
+}
+else if (Model.UpdatedAt.HasValue)
+{
+    <p class="text-muted">Last saved (UTC): @Model.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm")</p>
+}
+
+<form asp-action="Edit" method="post" style="max-width:480px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-check mb-2">
+        <input asp-for="ShowOrganizationName" class="form-check-input" />
+        <label asp-for="ShowOrganizationName" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShowLocation" class="form-check-input" />
+        <label asp-for="ShowLocation" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShowBloodTypes" class="form-check-input" />
+        <label asp-for="ShowBloodTypes" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShowExactQuantities" class="form-check-input" />
+        <label asp-for="ShowExactQuantities" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShowAvailabilityStatus" class="form-check-input" />
+        <label asp-for="ShowAvailabilityStatus" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-2">
+        <input asp-for="ShowAppointmentAvailability" class="form-check-input" />
+        <label asp-for="ShowAppointmentAvailability" class="form-check-label"></label>
+    </div>
+
+    <button class="btn btn-danger mt-2">Save</button>
+</form>
