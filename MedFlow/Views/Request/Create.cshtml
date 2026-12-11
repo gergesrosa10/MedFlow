@@ -1,0 +1,25 @@
+@model MedFlow.ViewModels.Request.RequestCreateViewModel
+@{ ViewData["Title"] = "New blood request"; }
+<div class="page-head"><h1>New blood request</h1><p class="sub">Choose a facility from the directory.</p></div>
+<form asp-action="Create" method="post" class="form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <span class="lbl">Blood type</span>
+    @Ui.BloodChips(Model.BloodTypes, "BloodTypeID", Model.BloodTypeID == 0 ? null : Model.BloodTypeID.ToString())
+    <span asp-validation-for="BloodTypeID"></span>
+    <div class="two">
+        <div><label asp-for="RequiredQuantity">Quantity</label><input asp-for="RequiredQuantity" type="number" min="1" max="100" /><span asp-validation-for="RequiredQuantity"></span></div>
+        <div><label asp-for="QuantityUnit">Unit</label><input asp-for="QuantityUnit" /><span asp-validation-for="QuantityUnit"></span></div>
+    </div>
+    <label asp-for="NeededByDate">Needed by (optional)</label>
+    <input asp-for="NeededByDate" type="date" />
+    <span asp-validation-for="NeededByDate"></span>
+    <label asp-for="FacilityID">Medical facility</label>
+    <select asp-for="FacilityID" asp-items="Model.Facilities"><option value="0">Select from directory</option></select>
+    <span asp-validation-for="FacilityID"></span>
+    <label asp-for="Description">Description (optional)</label>
+    <textarea asp-for="Description"></textarea>
+    <span asp-validation-for="Description"></span>
+    <p class="disclaimer">Requests pass basic system checks. They are not medically verified. Do not enter phone numbers or other contact details.</p>
+    <button class="btn btn-primary btn-block">Submit request</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

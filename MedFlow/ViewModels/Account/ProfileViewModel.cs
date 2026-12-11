@@ -4,5 +4,6 @@ namespace MedFlow.ViewModels.Account;
 
 public class ProfileViewModel
 {
-    [Required, StringLength(100)] public string FullName { get; set; } = "";
+    [Required, StringLength(100), Display(Name = "Full name")] public string FullName { get; set; } = "";
+    public string? Email { get; set; }
 }

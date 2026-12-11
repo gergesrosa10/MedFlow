@@ -1,0 +1,13 @@
+@model MedFlow.ViewModels.Org.PublicSettingsViewModel
+@{ ViewData["Title"] = "Public visibility"; }
+<div class="page-head"><h1>Public visibility</h1><p class="sub">Choose what individuals can see when they search. Hiding information never deletes your inventory.</p></div>
+<form asp-action="PublicSettings" method="post" class="card form-card">
+    <label class="check"><input asp-for="ShowOrganizationName" /> @Html.DisplayNameFor(m => m.ShowOrganizationName)</label>
+    <label class="check"><input asp-for="ShowLocation" /> @Html.DisplayNameFor(m => m.ShowLocation)</label>
+    <label class="check"><input asp-for="ShowBloodTypes" /> @Html.DisplayNameFor(m => m.ShowBloodTypes)</label>
+    <label class="check"><input asp-for="ShowAvailabilityStatus" /> @Html.DisplayNameFor(m => m.ShowAvailabilityStatus)</label>
+    <label class="check"><input asp-for="ShowExactQuantities" /> @Html.DisplayNameFor(m => m.ShowExactQuantities)</label>
+    <label class="check"><input asp-for="ShowAppointmentAvailability" /> @Html.DisplayNameFor(m => m.ShowAppointmentAvailability)</label>
+    <p class="hint">Personal contact details of employees are never shown publicly.</p>
+    <button class="btn btn-primary">Save visibility</button>
+</form>

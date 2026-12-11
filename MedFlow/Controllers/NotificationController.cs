@@ -1,5 +1,5 @@
-﻿using MedFlow.Data;
-using MedFlow.ViewModels;
+using MedFlow.Data;
+using MedFlow.Services;
 using MedFlow.ViewModels.Notification;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,58 +9,45 @@ using System.Security.Claims;
 namespace MedFlow.Controllers
 {
     [Authorize]
-    public class NotificationController : Controller
+    public class NotificationController(ApplicationDbContext context, CurrentOrganization orgs) : Controller
     {
-        private readonly ApplicationDbContext _context;
-
-        public NotificationController(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        // GET: /Notification
-        public async Task<IActionResult> Index()
+        // Notifications addressed to me, or (for organization users) to my organization.
+        private async Task<IQueryable<Models.Notification>> MineAsync()
         {
             var userId = CurrentUserId;
+            var org = User.IsInRole("Organization") ? await orgs.GetAsync(User) : null;
+            var orgId = org?.OrganizationID;
+            return context.Notifications.Where(n => n.UserID == userId || (orgId != null && n.OrganizationID == orgId));
+        }
 
-            var list = await _context.Notifications
-                .AsNoTracking()
-                .Where(n => n.UserID == userId)
-                .OrderByDescending(n => n.CreatedAt)
+        public async Task<IActionResult> Index()
+        {
+            var list = await (await MineAsync()).AsNoTracking()
+                .OrderByDescending(n => n.CreatedAt).Take(100)
                 .Select(n => new NotificationViewModel
                 {
-                    NotificationID = n.NotificationID,
-                    Title = n.Title,
-                    Message = n.Message,
-                    NotificationType = n.NotificationType,
-                    IsRead = n.IsRead,
-                    CreatedAt = n.CreatedAt
+                    NotificationID = n.NotificationID, Title = n.Title, Message = n.Message,
+                    NotificationType = n.NotificationType, IsRead = n.IsRead, CreatedAt = n.CreatedAt
                 })
                 .ToListAsync();
-
             return View(list);
         }
 
-        // POST: /Notification/MarkAsRead/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> MarkAsRead(int id)
         {
-            var userId = CurrentUserId;
+            var n = await (await MineAsync()).FirstOrDefaultAsync(x => x.NotificationID == id);
+            if (n == null) return NotFound();
+            if (!n.IsRead) { n.IsRead = true; await context.SaveChangesAsync(); }
+            return RedirectToAction(nameof(Index));
+        }
 
-            var notification = await _context.Notifications
-                .FirstOrDefaultAsync(n => n.NotificationID == id && n.UserID == userId);
-
-            if (notification == null) return NotFound();
-
-            if (!notification.IsRead)
-            {
-                notification.IsRead = true;
-                await _context.SaveChangesAsync();
-            }
-
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAllAsRead()
+        {
+            await (await MineAsync()).Where(n => !n.IsRead).ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
             return RedirectToAction(nameof(Index));
         }
     }

@@ -1,0 +1,39 @@
+@model MedFlow.ViewModels.Org.SlotsIndexViewModel
+@{ ViewData["Title"] = "Appointments"; }
+<div class="page-head"><h1>Appointments</h1><p class="sub">Manage donation slots and bookings.</p></div>
+<a class="btn btn-navy btn-block mb" asp-action="Create">+ Add slot</a>
+<h2>Bookings</h2>
+@if (!Model.Bookings.Any()) { <div class="card muted">No bookings yet.</div> }
+@foreach (var b in Model.Bookings)
+{
+    <div class="card">
+        <div class="card-head"><h3>@b.Donor · @b.BloodType</h3>@Ui.Badge(b.Status)</div>
+        <p class="meta">@b.Date.ToString("dd/MM") @b.Start.ToString("HH:mm") · @Ui.Label(b.Type)@(b.RequestID != null ? " · request #" + b.RequestID : "")</p>
+        <div class="actions">
+            @if (b.Status == AppointmentStatus.Pending)
+            {
+                <form asp-action="SetStatus" method="post"><input type="hidden" name="appointmentId" value="@b.AppointmentID" /><button name="status" value="Confirmed" class="btn btn-sm btn-navy">Confirm</button></form>
+                <form asp-action="SetStatus" method="post"><input type="hidden" name="appointmentId" value="@b.AppointmentID" /><button name="status" value="Cancelled" class="btn btn-sm">Cancel</button></form>
+            }
+            else if (b.Status == AppointmentStatus.Confirmed)
+            {
+                <form asp-action="SetStatus" method="post"><input type="hidden" name="appointmentId" value="@b.AppointmentID" /><button name="status" value="Completed" class="btn btn-sm btn-navy">Completed</button></form>
+                <form asp-action="SetStatus" method="post"><input type="hidden" name="appointmentId" value="@b.AppointmentID" /><button name="status" value="NoShow" class="btn btn-sm">No-show</button></form>
+                <form asp-action="SetStatus" method="post"><input type="hidden" name="appointmentId" value="@b.AppointmentID" /><button name="status" value="Cancelled" class="btn btn-sm">Cancel</button></form>
+            }
+        </div>
+    </div>
+}
+<h2>Upcoming slots</h2>
+@if (!Model.Slots.Any()) { <div class="card muted">No upcoming slots. Add one so donors can book.</div> }
+@foreach (var s in Model.Slots)
+{
+    <div class="card">
+        <div class="card-head"><h3>@s.Date.ToString("dd/MM/yyyy") · @s.Start.ToString("HH:mm")–@s.End.ToString("HH:mm")</h3>@Ui.Badge(s.Status)</div>
+        <p class="meta">@(s.Capacity - s.Available) of @s.Capacity booked · @s.Available spots left</p>
+        <div class="actions">
+            <a class="btn btn-sm" asp-action="Edit" asp-route-id="@s.SlotID">Edit</a>
+            <form asp-action="Toggle" asp-route-id="@s.SlotID" method="post"><button class="btn btn-sm">@(s.Status == SlotStatus.Inactive ? "Activate" : "Deactivate")</button></form>
+        </div>
+    </div>
+}

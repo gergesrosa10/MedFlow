@@ -1,46 +1,75 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using MedFlow.Data;
 using MedFlow.Models;
 using MedFlow.Models.Enums;
+using MedFlow.Services;
 using MedFlow.ViewModels.Account;
 
 namespace MedFlow.Controllers;
 
 public class AccountController(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-    RoleManager<IdentityRole<int>> roles, IWebHostEnvironment env) : Controller
+    ApplicationDbContext db, NotificationService notes, IWebHostEnvironment env) : Controller
 {
     [HttpGet] public IActionResult Register() => View(new RegisterViewModel());
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel m)
     {
+        var isOrg = m.AccountType is "Hospital" or "BloodBank";
+        if (m.AccountType != "Individual" && !isOrg) ModelState.AddModelError(nameof(m.AccountType), "Choose an account type.");
+        if (isOrg)
+        {
+            if (string.IsNullOrWhiteSpace(m.OrganizationName)) ModelState.AddModelError(nameof(m.OrganizationName), "Organization name is required.");
+            if (string.IsNullOrWhiteSpace(m.Address)) ModelState.AddModelError(nameof(m.Address), "Address is required.");
+            if (string.IsNullOrWhiteSpace(m.City)) ModelState.AddModelError(nameof(m.City), "City is required.");
+            if (string.IsNullOrWhiteSpace(m.LicenseNumber)) ModelState.AddModelError(nameof(m.LicenseNumber), "License number is required for approval.");
+        }
         if (!ModelState.IsValid) return View(m);
-        var user = new ApplicationUser { FullName = m.FullName, Email = m.Email, UserName = m.Email };
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var now = DateTime.UtcNow;
+        var user = new ApplicationUser { FullName = m.FullName.Trim(), Email = m.Email.Trim(), UserName = m.Email.Trim(), CreatedAt = now, UpdatedAt = now };
         var result = await users.CreateAsync(user, m.Password);
         if (!result.Succeeded) return Errors(result, m);
+        await users.AddToRoleAsync(user, isOrg ? "Organization" : "Individual");
 
-        if (!await roles.RoleExistsAsync("Individual"))
-            await roles.CreateAsync(new IdentityRole<int>("Individual"));
-        await users.AddToRoleAsync(user, "Individual");
+        if (isOrg)
+        {
+            var name = m.OrganizationName!.Trim();
+            var type = m.AccountType == "Hospital" ? OrganizationType.Hospital : OrganizationType.BloodBank;
+            // Reuse an existing unregistered directory entry with the same name, otherwise add a new one.
+            var facility = await db.MedicalFacilities.FirstOrDefaultAsync(f => f.FacilityName == name && !f.IsRegisteredOnPlatform);
+            facility ??= db.MedicalFacilities.Add(new MedicalFacility
+            {
+                FacilityName = name, Address = m.Address!.Trim(), Location = m.City!.Trim(),
+                FacilityType = type == OrganizationType.Hospital ? FacilityType.Hospital : FacilityType.BloodBank,
+                IsRegisteredOnPlatform = false, FacilityStatus = FacilityStatus.Active
+            }).Entity;
+            var org = new Organization
+            {
+                OrganizationName = name, OrganizationType = type, Email = user.Email!, Address = m.Address!.Trim(),
+                LicenseNumber = m.LicenseNumber!.Trim(), Facility = facility,
+                VerificationStatus = VerificationStatus.Pending, OrganizationStatus = OrganizationStatus.Active
+            };
+            db.Organizations.Add(org);
+            db.OrganizationUsers.Add(new OrganizationUser { Organization = org, User = user, OrganizationRole = "Owner" });
+            db.HospitalPublicSettings.Add(new HospitalPublicSettings
+            {
+                Organization = org, ShowOrganizationName = true, ShowLocation = true, ShowBloodTypes = true,
+                ShowExactQuantities = false, ShowAvailabilityStatus = true, ShowAppointmentAvailability = true, UpdatedAt = now
+            });
+            foreach (var admin in await users.GetUsersInRoleAsync("Admin"))
+                notes.ToUser(admin.Id, "New organization registration", $"{name} submitted a registration for review.", "OrganizationRegistered");
+            await db.SaveChangesAsync();
+        }
+        await tx.CommitAsync();
 
-        var token = await users.GenerateEmailConfirmationTokenAsync(user);
-        // No email sender yet: the link is shown on screen in Development only.
-        if (env.IsDevelopment())
-            TempData["DevLink"] = Url.Action(nameof(ConfirmEmail), new { userId = user.Id, token });
-        TempData["Message"] = "Account created. Confirm your email, then sign in.";
-        return RedirectToAction(nameof(Login));
-    }
-
-    public async Task<IActionResult> ConfirmEmail(int userId, string token)
-    {
-        var user = await users.FindByIdAsync(userId.ToString());
-        if (user == null) return NotFound();
-        var result = await users.ConfirmEmailAsync(user, token);
-        TempData["Message"] = result.Succeeded ? "Email confirmed." : "Invalid or expired link.";
+        TempData["Message"] = isOrg
+            ? "Registration submitted. Your organization account is activated after admin approval."
+            : "Account created. You can sign in now.";
         return RedirectToAction(nameof(Login));
     }
 
@@ -53,15 +82,31 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel m, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         if (!ModelState.IsValid) return View(m);
         var user = await users.FindByEmailAsync(m.Email);
-        if (user != null && user.AccountStatus == AccountStatus.Active)
+        if (user != null && user.AccountStatus != AccountStatus.Active)
+        {
+            ModelState.AddModelError("", "This account is suspended or deactivated. Contact an administrator.");
+            return View(m);
+        }
+        if (user != null)
         {
             var result = await signIn.PasswordSignInAsync(user, m.Password, m.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
-                return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
+            {
+                if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl!);
+                if (await users.IsInRoleAsync(user, "Admin")) return RedirectToAction("Approvals", "Admin");
+                if (await users.IsInRoleAsync(user, "Organization")) return RedirectToAction("Dashboard", "Organization");
+                return RedirectToAction("Index", "Home");
+            }
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError("", "Too many attempts. Try again in a few minutes.");
+                return View(m);
+            }
         }
-        ModelState.AddModelError("", "Cannot sign in. Check your details and that your account is confirmed and active.");
+        ModelState.AddModelError("", "Email or password is incorrect.");
         return View(m);
     }
 
@@ -72,6 +117,8 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
         return RedirectToAction(nameof(Login));
     }
 
+    public IActionResult AccessDenied() => View();
+
     [HttpGet] public IActionResult ForgotPassword() => View(new ForgotPasswordViewModel());
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -79,6 +126,7 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
     {
         if (!ModelState.IsValid) return View(m);
         var user = await users.FindByEmailAsync(m.Email);
+        // No email sender is configured yet: the reset link is shown on screen in Development only.
         if (user != null && env.IsDevelopment())
         {
             var token = await users.GeneratePasswordResetTokenAsync(user);
@@ -109,18 +157,19 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
     public async Task<IActionResult> Profile()
     {
         var user = await users.GetUserAsync(User);
-        return View(new ProfileViewModel { FullName = user!.FullName });
+        return View(new ProfileViewModel { FullName = user!.FullName, Email = user.Email });
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize]
     public async Task<IActionResult> Profile(ProfileViewModel m)
     {
-        if (!ModelState.IsValid) return View(m);
         var user = (await users.GetUserAsync(User))!;
-        user.FullName = m.FullName;
+        m.Email = user.Email;
+        if (!ModelState.IsValid) return View(m);
+        user.FullName = m.FullName.Trim();
         user.UpdatedAt = DateTime.UtcNow;
         await users.UpdateAsync(user);
-        TempData["Message"] = "Profile saved.";
+        TempData["Success"] = "Profile saved.";
         return RedirectToAction(nameof(Profile));
     }
 

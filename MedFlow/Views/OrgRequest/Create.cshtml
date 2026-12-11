@@ -1,0 +1,18 @@
+@model MedFlow.ViewModels.Org.OrgRequestCreateViewModel
+@{ ViewData["Title"] = "New organization request"; }
+<div class="page-head"><h1>New request</h1><p class="sub">Visible to other approved organizations only.</p></div>
+<form asp-action="Create" method="post" class="card form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <span class="lbl" style="margin-top:0">Blood type</span>
+    @Ui.BloodChips(Model.BloodTypes, "BloodTypeID", Model.BloodTypeID == 0 ? null : Model.BloodTypeID.ToString())
+    <span asp-validation-for="BloodTypeID"></span>
+    <div class="two">
+        <div><label asp-for="RequiredQuantity">Quantity</label><input asp-for="RequiredQuantity" type="number" min="1" /><span asp-validation-for="RequiredQuantity"></span></div>
+        <div><label asp-for="QuantityUnit">Unit</label><input asp-for="QuantityUnit" /><span asp-validation-for="QuantityUnit"></span></div>
+    </div>
+    <label asp-for="ValidDays"></label><input asp-for="ValidDays" type="number" min="1" max="30" /><span asp-validation-for="ValidDays"></span>
+    <label asp-for="Description">Description (optional)</label><textarea asp-for="Description"></textarea><span asp-validation-for="Description"></span>
+    <p class="disclaimer">Actual transfers must follow applicable medical and regulatory procedures.</p>
+    <div class="actions"><button class="btn btn-primary">Publish request</button><a class="btn" asp-action="Index">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

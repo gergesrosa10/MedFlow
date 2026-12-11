@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Sign in") - MedFlow</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<div class="auth">
+    <section class="auth-hero">
+        <span class="big-drop"></span>
+        <span class="brand">MedFlow</span>
+        <p>Smart Blood Availability Platform. Connect. Match. Coordinate.</p>
+    </section>
+    <section class="auth-main">
+        <div class="auth-box">
+            <a class="brand mobile-brand" asp-controller="Home" asp-action="Index"><span class="drop"></span>MedFlow</a>
+            <partial name="_Flash" />
+            @RenderBody()
+        </div>
+    </section>
+</div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

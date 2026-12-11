@@ -1,4 +1,4 @@
-﻿using MedFlow.Models.Enums;
+using MedFlow.Models.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace MedFlow.Models
@@ -17,6 +17,7 @@ namespace MedFlow.Models
         public OrganizationRequestStatus RequestStatus { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
   
     }
 }

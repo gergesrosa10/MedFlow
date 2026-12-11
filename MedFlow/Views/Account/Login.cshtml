@@ -1,17 +1,24 @@
 @model MedFlow.ViewModels.Account.LoginViewModel
-<h2>Sign in</h2>
-@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
-@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
-<form asp-action="Login" method="post" style="max-width:420px">
-  <div asp-validation-summary="All" class="text-danger"></div>
-  <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
-  <label asp-for="Email" class="form-label"></label>
-  <input asp-for="Email" class="form-control" />
-  <span asp-validation-for="Email" class="text-danger d-block mb-2"></span>
-  <label asp-for="Password" class="form-label"></label>
-  <input asp-for="Password" class="form-control" />
-  <span asp-validation-for="Password" class="text-danger d-block mb-2"></span>
-  <button class="btn btn-danger mt-2">Sign in</button>
+@{ ViewData["Title"] = "Sign in"; Layout = "_AuthLayout"; }
+<h1>Welcome back</h1>
+<p class="muted">Find and coordinate blood where it is needed.</p>
+<div class="auth-tabs">
+    <a class="btn btn-primary" asp-action="Login">Sign in</a>
+    <a class="btn" asp-action="Register">Register</a>
+</div>
+@if (TempData["DevLink"] is string link) { <div class="alert alert-warn">Development only: <a href="@link">continue with the generated link</a></div> }
+<form asp-action="Login" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+    <label asp-for="Email">Email</label>
+    <input asp-for="Email" placeholder="name@example.com" autocomplete="username" />
+    <span asp-validation-for="Email"></span>
+    <label asp-for="Password">Password</label>
+    <input asp-for="Password" autocomplete="current-password" />
+    <span asp-validation-for="Password"></span>
+    <label class="check"><input asp-for="RememberMe" /> Remember me</label>
+    <button class="btn btn-primary btn-block mt">Sign in</button>
 </form>
-<a asp-action="Register">Register</a> | <a asp-action="ForgotPassword">Forgot password?</a>
+<p class="center mt"><a asp-action="ForgotPassword">Forgot password?</a></p>
+<p class="muted small center">Hospital and blood bank accounts are activated after admin approval.</p>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

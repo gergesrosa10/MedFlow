@@ -1,0 +1,19 @@
+@model MedFlow.ViewModels.Home.SearchResultViewModel
+@{ ViewData["Title"] = Model.Name; var stale = (int)ViewData["StaleDays"]!; }
+<div class="page-head"><h1>@Model.Name</h1><p class="sub">@Model.Type@(Model.Location != null ? " · " + Model.Location : "") <span class="badge b-navy">Participating</span></p></div>
+@if (!Model.Lines.Any()) { <div class="card muted">This organization does not publish blood availability.</div> }
+@foreach (var l in Model.Lines)
+{
+    <div class="card card-head">
+        <div><h3>@l.BloodType@(l.Quantity != null ? $" · {l.Quantity} {l.Unit}" : "")</h3>
+            <p class="meta" style="margin:0">Updated @Ui.Ago(l.UpdatedAt) (@l.UpdatedAt.ToString("dd/MM/yyyy HH:mm") UTC)</p>
+            @if (l.Stale) { <p class="small muted" style="margin:.2rem 0 0">Older than @stale days: not confirmed current availability.</p> }</div>
+        @if (l.Stale) { <span class="badge b-red">Outdated</span> } else if (l.Status != null) { @Ui.Badge(l.Status) }
+    </div>
+}
+@if (Model.OpenSlots is > 0)
+{
+    <p>@Model.OpenSlots donation slot(s) open.</p>
+    @if (User.IsInRole("Individual")) { <a class="btn btn-navy" asp-controller="Appointment" asp-action="Book" asp-route-organizationId="@Model.OrganizationID">Book a donation slot</a> }
+}
+<p class="mt"><a asp-action="Index">← Back to search</a></p>

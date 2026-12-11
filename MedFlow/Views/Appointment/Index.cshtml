@@ -1,0 +1,18 @@
+@model List<MedFlow.ViewModels.Appointment.MyAppointmentRow>
+@{ ViewData["Title"] = "My appointments"; }
+<div class="page-head"><h1>My appointments</h1><p class="sub">Your donation bookings.</p></div>
+@if (!Model.Any()) { <div class="card muted">No appointments yet.</div> }
+@foreach (var a in Model)
+{
+    <div class="card">
+        <div class="card-head"><h3>@a.Organization</h3>@Ui.Badge(a.Status)</div>
+        <p class="meta" style="margin:0">Appointment: <b>@a.Date.ToString("dd/MM/yyyy")</b> · @a.Start.ToString("HH:mm")–@a.End.ToString("HH:mm") · @Ui.Label(a.Type)</p>
+        @if (a.RequestID != null)
+        {
+            <p class="meta" style="margin:0">For request #@a.RequestID (@a.RequestBloodType)@(a.NeededByDate != null ? " · request needed by " + a.NeededByDate.Value.ToString("dd/MM/yyyy") : "")</p>
+        }
+        @if (a.CanCancel) { <form asp-action="Cancel" asp-route-id="@a.AppointmentID" method="post" class="actions" onsubmit="return confirm('Cancel this appointment?');"><button class="btn btn-sm">Cancel</button></form> }
+    </div>
+}
+<a class="btn btn-navy btn-block mt" asp-action="Book">Book a donation slot</a>
+<p class="disclaimer">Booking does not guarantee medical eligibility. The facility confirms and performs the medical assessment.</p>

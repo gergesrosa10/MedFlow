@@ -1,4 +1,4 @@
-﻿using MedFlow.Data;
+using MedFlow.Data;
 using MedFlow.Models;
 using MedFlow.Models.Enums;
 using MedFlow.ViewModels;
@@ -10,7 +10,7 @@ using System.Security.Claims;
 
 namespace MedFlow.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Individual")]   // BR-08/BR-09: only individual donors respond to individual requests
     public class DonorResponseController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -38,12 +38,17 @@ namespace MedFlow.Controllers
         // GET: /DonorResponse/AvailableRequests
         public async Task<IActionResult> AvailableRequests()
         {
+            var myUserId = CurrentUserId;
+            var profile = await _context.DonorProfiles.AsNoTracking()
+                .Where(p => p.UserID == myUserId)
+                .Select(p => new { p.DonorStatus, BloodType = p.Bloodtype.BloodTypeName })
+                .FirstOrDefaultAsync();
+            ViewData["HasProfile"] = profile != null;
+            ViewData["DonorActive"] = profile?.DonorStatus == DonorStatus.Active;
+            ViewData["DonorBloodType"] = profile?.BloodType;
+
             var donor = await GetMyActiveDonorAsync();
-            if (donor == null)
-            {
-                TempData["Error"] = "You need an active donor profile to see blood requests.";
-                return RedirectToAction("Index", "Home");   // change to your donor-profile page if you prefer
-            }
+            if (donor == null) return View(new List<AvailableRequestViewModel>());
 
             var userId = CurrentUserId;
             var now = DateTime.UtcNow;
@@ -93,7 +98,7 @@ namespace MedFlow.Controllers
             if (donor == null)
             {
                 TempData["Error"] = "You need an active donor profile to respond.";
-                return RedirectToAction(nameof(AvailableRequests));
+                return RedirectToAction("Index", "DonorProfile");
             }
 
             var request = await _context.IndividualBloodRequests

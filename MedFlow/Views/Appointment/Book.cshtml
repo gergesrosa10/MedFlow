@@ -1,0 +1,34 @@
+@model MedFlow.ViewModels.Appointment.BookViewModel
+@{ ViewData["Title"] = "Book a slot"; var rb = Model.Type == "RequestBased"; }
+<div class="page-head"><h1>Book a slot</h1><p class="sub">Slots are created by participating hospitals and blood banks.</p></div>
+<form asp-action="Book" method="post">
+    <span class="lbl" style="margin-top:0">Donation type</span>
+    <div class="seg">
+        <input type="radio" name="type" id="t_rb" value="RequestBased" checked="@rb" /><label for="t_rb">Request-based</label>
+        <input type="radio" name="type" id="t_g" value="General" checked="@(!rb)" /><label for="t_g">General voluntary</label>
+    </div>
+    <div id="linked" class="@(rb ? "" : "hidden")">
+        <label for="requestId">Linked request</label>
+        <select id="requestId" name="requestId">
+            <option value="">Select a request you are interested in</option>
+            @foreach (var r in Model.Requests) { <option value="@r.Value" selected="@(Model.RequestID?.ToString() == r.Value)">@r.Text</option> }
+        </select>
+        @if (!Model.Requests.Any()) { <p class="hint">You have not expressed interest in an open request. <a asp-controller="DonorResponse" asp-action="AvailableRequests">See requests</a>.</p> }
+    </div>
+    <h2>Available slots</h2>
+    @if (!Model.Slots.Any()) { <div class="card muted">No donation slots are open right now.</div> }
+    @foreach (var s in Model.Slots)
+    {
+        <div class="card">
+            <div class="card-head"><h3>@s.Organization</h3><span class="badge b-green">Available</span></div>
+            <p class="meta">@s.Date.ToString("dd/MM") · @s.Start.ToString("HH:mm")–@s.End.ToString("HH:mm") · @s.SpotsLeft spots left@(s.City != null ? " · " + s.City : "")</p>
+            <button class="btn btn-sm btn-navy" name="slotId" value="@s.SlotID">Book slot</button>
+        </div>
+    }
+</form>
+<p class="disclaimer">Booking does not guarantee eligibility. The facility confirms and performs the medical assessment. The appointment date is not the request's needed-by date.</p>
+@section Scripts { <script>
+  document.querySelectorAll('input[name="type"]').forEach(function (r) {
+    r.addEventListener('change', function () { document.getElementById('linked').classList.toggle('hidden', this.value !== 'RequestBased'); });
+  });
+</script> }

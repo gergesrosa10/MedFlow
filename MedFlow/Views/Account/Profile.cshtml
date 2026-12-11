@@ -1,13 +1,25 @@
 @model MedFlow.ViewModels.Account.ProfileViewModel
-<h2>Save profile</h2>
-@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
-@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
-<form asp-action="Profile" method="post" style="max-width:420px">
-  <div asp-validation-summary="All" class="text-danger"></div>
-  <label asp-for="FullName" class="form-label"></label>
-  <input asp-for="FullName" class="form-control" />
-  <span asp-validation-for="FullName" class="text-danger d-block mb-2"></span>
-  <button class="btn btn-danger mt-2">Save profile</button>
-</form>
-
+@{ ViewData["Title"] = "Profile"; }
+<div class="page-head"><h1>Profile</h1><p class="sub">Your account details.</p></div>
+<div class="card form-card">
+    <form asp-action="Profile" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly"></div>
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" />
+        <span asp-validation-for="FullName"></span>
+        <label>Email</label>
+        <input type="email" value="@Model.Email" disabled />
+        <p class="hint">MedFlow does not collect personal phone numbers. Coordination happens through in-app notifications.</p>
+        <button class="btn btn-primary">Save profile</button>
+    </form>
+</div>
+@if (User.IsInRole("Individual"))
+{
+    <a class="btn btn-navy" asp-controller="DonorProfile" asp-action="Index">Donor profile</a>
+    <a class="btn" asp-controller="Appointment" asp-action="Index">My appointments</a>
+}
+@if (User.IsInRole("Organization"))
+{
+    <a class="btn btn-navy" asp-controller="Organization" asp-action="Profile">Organization profile</a>
+}
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

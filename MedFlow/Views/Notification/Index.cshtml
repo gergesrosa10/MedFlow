@@ -1,0 +1,15 @@
+@model List<MedFlow.ViewModels.Notification.NotificationViewModel>
+@{ ViewData["Title"] = "Alerts"; }
+<div class="page-head card-head"><div><h1>Alerts</h1><p class="sub">Updates about requests, responses and appointments.</p></div>
+    @if (Model.Any(n => !n.IsRead)) { <form asp-action="MarkAllAsRead" method="post"><button class="btn btn-sm">Mark all as read</button></form> }
+</div>
+@if (!Model.Any()) { <div class="card muted">No notifications yet.</div> }
+@foreach (var n in Model)
+{
+    <div class="card" style="@(n.IsRead ? "" : "border-color:var(--navy)")">
+        <div class="card-head"><h3>@n.Title</h3>@if (!n.IsRead) { <span class="badge b-navy">New</span> }</div>
+        <p class="meta" style="margin:0">@n.Message</p>
+        <p class="small muted" style="margin:.3rem 0 0">@Ui.Ago(n.CreatedAt)</p>
+        @if (!n.IsRead) { <form asp-action="MarkAsRead" asp-route-id="@n.NotificationID" method="post" class="actions"><button class="btn btn-sm">Mark as read</button></form> }
+    </div>
+}

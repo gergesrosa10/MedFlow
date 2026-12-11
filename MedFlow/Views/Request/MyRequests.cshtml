@@ -1,0 +1,15 @@
+@model List<MedFlow.ViewModels.Request.RequestListViewModel>
+@{ ViewData["Title"] = "My requests"; }
+<div class="page-head"><h1>Requests</h1><p class="sub">Blood requests you submitted.</p></div>
+@if (!Model.Any()) { <div class="card muted">You have not created a request yet.</div> }
+<div class="list-grid">
+@foreach (var r in Model)
+{
+    <div class="card">
+        <div class="card-head"><h3>@r.BloodTypeName · @r.RequiredQuantity @r.QuantityUnit</h3>@Ui.Badge(r.RequestStatus)</div>
+        <p class="meta">@r.FacilityName@(r.NeededByDate != null ? " · Needed by " + Ui.Date(r.NeededByDate) : "") · @r.InterestedCount donor(s) interested</p>
+        <div class="actions"><a class="btn btn-sm" asp-action="Details" asp-route-id="@r.RequestID">View status</a></div>
+    </div>
+}
+</div>
+<a class="btn btn-primary btn-block mt" asp-action="Create">Create blood request</a>

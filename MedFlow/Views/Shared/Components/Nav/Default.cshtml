@@ -1,0 +1,30 @@
+@model MedFlow.ViewComponents.NavModel
+@{
+    var ctrl = (string)ViewContext.RouteData.Values["controller"]!;
+    var act = (string)ViewContext.RouteData.Values["action"]!;
+    bool Active(MedFlow.ViewComponents.NavItem i) => i.Match.Any(m => m.Contains(':') ? m == $"{ctrl}:{act}" : m == ctrl);
+}
+<aside class="sidebar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="drop"></span>MedFlow</a>
+    <nav aria-label="Main">
+        @foreach (var i in Model.Items)
+        {
+            <a asp-controller="@i.Controller" asp-action="@i.Action" class="@(Active(i) ? "active" : "")">@i.Label @if (i.Badge > 0) { <span class="count">@i.Badge</span> }</a>
+        }
+    </nav>
+    <div class="who">
+        <div>@Model.DisplayName</div>
+        <div class="small muted" style="color:#c9cdea">@Model.RoleLabel</div>
+        <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Sign out</button></form>
+    </div>
+</aside>
+<div class="mobilebar">
+    <a class="brand" asp-controller="Home" asp-action="Index"><span class="drop"></span>MedFlow</a>
+    <span class="role-pill">@Model.RoleLabel</span>
+</div>
+<nav class="bottomnav" aria-label="Main">
+    @foreach (var i in Model.Items)
+    {
+        <a asp-controller="@i.Controller" asp-action="@i.Action" class="@(Active(i) ? "active" : "")">@i.Label @if (i.Badge > 0) { <span class="count">@i.Badge</span> }</a>
+    }
+</nav>

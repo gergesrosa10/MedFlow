@@ -1,0 +1,57 @@
+@model MedFlow.ViewModels.Request.RequestDetailsViewModel
+@{
+    ViewData["Title"] = "Request status";
+    var flow = new[] { IndividualRequestStatus.Pending, IndividualRequestStatus.Active, IndividualRequestStatus.PartiallyFulfilled, IndividualRequestStatus.Fulfilled };
+    var closed = Model.RequestStatus is IndividualRequestStatus.Cancelled or IndividualRequestStatus.Expired;
+    var cur = Array.IndexOf(flow, Model.RequestStatus);
+}
+<div class="page-head"><h1>Request status</h1><p class="sub">Request #@Model.RequestID</p></div>
+<div class="card">
+    <div class="card-head"><h3>@Model.BloodTypeName · @Model.RequiredQuantity @Model.QuantityUnit</h3>@Ui.Badge(Model.RequestStatus)</div>
+    <p class="meta" style="margin:0">@Model.FacilityName · @Model.FacilityAddress</p>
+    <p class="meta" style="margin:0">@(Model.NeededByDate != null ? "Needed by " + Model.NeededByDate.Value.ToString("dd/MM/yyyy") + " · " : "")Expires @Model.ExpiresAt.ToString("dd/MM/yyyy")</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="mt">@Model.Description</p> }
+</div>
+<div class="card">
+    @if (closed) { <p style="margin:0"><b>This request is @Ui.Label(Model.RequestStatus).</b> It is no longer visible to donors.</p> }
+    else
+    {
+        <ol class="steps">
+            @for (var i = 0; i < flow.Length; i++)
+            {
+                var cls = i < cur ? "done" : i == cur ? "current" : "off";
+                <li class="@cls"><span class="dot">@(i < cur ? "✓" : (i + 1).ToString())</span> @Ui.Label(flow[i]) @if (i == cur) { <span class="badge">Current</span> }</li>
+            }
+        </ol>
+    }
+</div>
+<p class="disclaimer">An active request passed basic system checks. It is not medically verified.</p>
+
+<h2>Donor responses</h2>
+@if (!Model.Responses.Any()) { <div class="card muted">No donor has responded yet. You will get a notification when someone does.</div> }
+@foreach (var d in Model.Responses)
+{
+    <div class="card card-head">
+        <div><h3>@d.DonorName @(d.ResponseStatus == DonorResponseStatus.Interested ? "interested" : "withdrew")</h3><p class="meta" style="margin:0">Responded @Ui.Ago(d.UpdatedAt)</p></div>
+        @Ui.Badge(d.ResponseStatus)
+    </div>
+}
+<p class="disclaimer">Interest is not a confirmation of donation or medical eligibility. Donations happen at a medical facility; MedFlow does not arrange direct handover.</p>
+
+<div class="actions">
+    @if (Model.CanEdit) { <a class="btn" asp-action="Edit" asp-route-id="@Model.RequestID">Edit</a> }
+    @if (Model.RequestStatus is IndividualRequestStatus.Active or IndividualRequestStatus.PartiallyFulfilled)
+    {
+        @if (Model.RequestStatus == IndividualRequestStatus.Active)
+        {
+            <form asp-action="SetProgress" asp-route-id="@Model.RequestID" method="post"><button class="btn" name="status" value="PartiallyFulfilled">Mark partially fulfilled</button></form>
+        }
+        <form asp-action="SetProgress" asp-route-id="@Model.RequestID" method="post"><button class="btn" name="status" value="Fulfilled">Mark fulfilled</button></form>
+    }
+    @if (Model.CanCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.RequestID" method="post" onsubmit="return confirm('Cancel this request?');"><button class="btn">Cancel request</button></form>
+    }
+    <a class="btn" asp-controller="Report" asp-action="Create" asp-route-requestId="@Model.RequestID">Report a problem</a>
+</div>
+<p class="mt"><a asp-action="MyRequests">← All requests</a></p>

@@ -1,17 +1,20 @@
 @model MedFlow.ViewModels.Report.ReportCreateViewModel
-<h2>Send report</h2>
-@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
-@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
-<form asp-action="Create" method="post" style="max-width:420px">
-  <div asp-validation-summary="All" class="text-danger"></div>
-  <input type="hidden" asp-for="ReportedUserID" /><input type="hidden" asp-for="RequestID" />
-  <label asp-for="ReportType" class="form-label"></label>
-  <input asp-for="ReportType" class="form-control" />
-  <span asp-validation-for="ReportType" class="text-danger d-block mb-2"></span>
-  <label asp-for="Description" class="form-label"></label>
-  <input asp-for="Description" class="form-control" />
-  <span asp-validation-for="Description" class="text-danger d-block mb-2"></span>
-  <button class="btn btn-danger mt-2">Send report</button>
+@{ ViewData["Title"] = "Report a problem"; }
+<div class="page-head"><h1>Report a problem</h1><p class="sub">Tell us about a suspicious request or misuse. An administrator will review it.</p></div>
+<form asp-action="Create" method="post" class="card form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="ReportedUserID" /><input type="hidden" asp-for="RequestID" />
+    @if (Model.RequestID != null) { <p class="meta">Reporting request #@Model.RequestID</p> }
+    <label asp-for="ReportType">Type</label>
+    <select asp-for="ReportType">
+        <option value="">Choose</option>
+        @foreach (var t in new[] { "Suspicious request", "Inappropriate content", "Personal contact details shared", "Commercial offer (blood selling)", "Other" })
+        { <option value="@t" selected="@(Model.ReportType == t)">@t</option> }
+    </select>
+    <span asp-validation-for="ReportType"></span>
+    <label asp-for="Description">Details</label>
+    <textarea asp-for="Description"></textarea>
+    <span asp-validation-for="Description"></span>
+    <button class="btn btn-primary mt">Send report</button>
 </form>
-
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

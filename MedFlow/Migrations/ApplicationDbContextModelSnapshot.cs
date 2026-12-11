@@ -22,6 +22,32 @@ namespace MedFlow.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("MedFlow.Models.AdminActionLog", b =>
+                {
+                    b.Property<int>("AdminActionLogID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdminActionLogID"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("AdminUserID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Target")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("AdminActionLogID");
+
+                    b.ToTable("AdminActionLogs", (string)null);
+                });
+
             modelBuilder.Entity("MedFlow.Models.ApplicationUser", b =>
                 {
                     b.Property<int>("Id")
@@ -148,7 +174,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Appointments");
+                    b.ToTable("Appointments", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.AppointmentSlot", b =>
@@ -190,7 +216,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("OrganizationID");
 
-                    b.ToTable("AppointmentSlots");
+                    b.ToTable("AppointmentSlots", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.BloodInventory", b =>
@@ -224,9 +250,10 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("BloodTypeID");
 
-                    b.HasIndex("OrganizationID");
+                    b.HasIndex("OrganizationID", "BloodTypeID")
+                        .IsUnique();
 
-                    b.ToTable("BloodInventories");
+                    b.ToTable("BloodInventories", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.BloodType", b =>
@@ -243,7 +270,7 @@ namespace MedFlow.Migrations
 
                     b.HasKey("BloodTypeID");
 
-                    b.ToTable("BloodTypes");
+                    b.ToTable("BloodTypes", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.DonorProfile", b =>
@@ -273,9 +300,10 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("BloodtypeID");
 
-                    b.HasIndex("UserID");
+                    b.HasIndex("UserID")
+                        .IsUnique();
 
-                    b.ToTable("DonorProfiles");
+                    b.ToTable("DonorProfiles", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.DonorResponse", b =>
@@ -305,9 +333,10 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("DonorProfileID");
 
-                    b.HasIndex("RequestID");
+                    b.HasIndex("RequestID", "DonorProfileID")
+                        .IsUnique();
 
-                    b.ToTable("DonorResponses");
+                    b.ToTable("DonorResponses", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.HospitalPublicSettings", b =>
@@ -344,9 +373,10 @@ namespace MedFlow.Migrations
 
                     b.HasKey("SettingID");
 
-                    b.HasIndex("OrganizationID");
+                    b.HasIndex("OrganizationID")
+                        .IsUnique();
 
-                    b.ToTable("HospitalPublicSettings");
+                    b.ToTable("HospitalPublicSettings", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.IndividualBloodRequest", b =>
@@ -399,7 +429,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("IndividualBloodRequests");
+                    b.ToTable("IndividualBloodRequests", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.MedicalFacility", b =>
@@ -436,7 +466,7 @@ namespace MedFlow.Migrations
 
                     b.HasKey("FacilityID");
 
-                    b.ToTable("MedicalFacilities");
+                    b.ToTable("MedicalFacilities", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.Notification", b =>
@@ -477,7 +507,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.Organization", b =>
@@ -504,6 +534,10 @@ namespace MedFlow.Migrations
                     b.Property<int>("FacilityID")
                         .HasColumnType("int");
 
+                    b.Property<string>("LicenseNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("OrganizationName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -523,7 +557,7 @@ namespace MedFlow.Migrations
                     b.HasIndex("FacilityID")
                         .IsUnique();
 
-                    b.ToTable("Organizations");
+                    b.ToTable("Organizations", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.OrganizationBloodRequest", b =>
@@ -542,6 +576,9 @@ namespace MedFlow.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("OrganizationID")
                         .HasColumnType("int");
@@ -565,7 +602,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("OrganizationID");
 
-                    b.ToTable("OrganizationBloodRequests");
+                    b.ToTable("OrganizationBloodRequests", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.OrganizationResponse", b =>
@@ -604,7 +641,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("RespondingOrganizationID");
 
-                    b.ToTable("OrganizationResponses");
+                    b.ToTable("OrganizationResponses", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.OrganizationUser", b =>
@@ -636,7 +673,7 @@ namespace MedFlow.Migrations
                     b.HasIndex("OrganizationID", "UserID")
                         .IsUnique();
 
-                    b.ToTable("OrganizationUsers");
+                    b.ToTable("OrganizationUsers", (string)null);
                 });
 
             modelBuilder.Entity("MedFlow.Models.Report", b =>
@@ -681,7 +718,7 @@ namespace MedFlow.Migrations
 
                     b.HasIndex("RequestID");
 
-                    b.ToTable("Reports");
+                    b.ToTable("Reports", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>

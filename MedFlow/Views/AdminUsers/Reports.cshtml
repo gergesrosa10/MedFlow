@@ -1,19 +1,23 @@
 @model List<MedFlow.Models.Report>
-<h2>Reports</h2>
-<a asp-action="Index">Users</a>
-<table class="table">
-  <tr><th>By</th><th>Against</th><th>Request</th><th>Type</th><th>Description</th><th>Status</th><th></th></tr>
-  @foreach (var r in Model)
-  {
-        <tr>
-            <td>@r.ReporterUser.FullName</td>
-            <td>@r.ReportedUser?.FullName</td>
-            <td>@r.RequestID</td>
-      <td>@r.ReportType</td><td>@r.Description</td><td>@r.ReportStatus</td>
-      <td><form asp-action="ReviewReport" method="post">
-        <input type="hidden" name="id" value="@r.ReportID" />
-        <button name="status" value="Resolved" class="btn btn-sm btn-success">Resolve</button>
-        <button name="status" value="Rejected" class="btn btn-sm btn-outline-secondary">Reject</button>
-      </form></td></tr>
-  }
-</table>
+@{ ViewData["Title"] = "Reports"; }
+<div class="page-head"><h1>Reports</h1><p class="sub">Suspicious requests and misuse reported by users.</p></div>
+@if (!Model.Any()) { <div class="card muted">No reports yet.</div> }
+@foreach (var r in Model)
+{
+    <div class="card">
+        <div class="card-head"><h3>@r.ReportType</h3>@Ui.Badge(r.ReportStatus)</div>
+        <p class="meta">By @r.ReporterUser.FullName@(r.ReportedUser != null ? " · against " + r.ReportedUser.FullName : "")@(r.RequestID != null ? " · request #" + r.RequestID : "") · @r.CreatedAt.ToString("dd/MM/yyyy")</p>
+        <p>@r.Description</p>
+        @if (r.ReportStatus is ReportStatus.Pending or ReportStatus.Reviewed)
+        {
+            <div class="actions">
+                <form asp-action="ReviewReport" method="post"><input type="hidden" name="id" value="@r.ReportID" />
+                    @if (r.ReportStatus == ReportStatus.Pending) { <button name="status" value="Reviewed" class="btn btn-sm btn-navy">Review</button> }
+                    <button name="status" value="Resolved" class="btn btn-sm">Resolve</button>
+                    <button name="status" value="Rejected" class="btn btn-sm">Dismiss</button></form>
+                @if (r.RequestID != null)
+                { <form asp-action="CancelReportedRequest" method="post"><input type="hidden" name="reportId" value="@r.ReportID" /><button class="btn btn-sm">Cancel the request</button></form> }
+            </div>
+        }
+    </div>
+}

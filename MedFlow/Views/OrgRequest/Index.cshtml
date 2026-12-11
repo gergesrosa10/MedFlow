@@ -1,0 +1,28 @@
+@model MedFlow.ViewModels.Org.OrgRequestIndexViewModel
+@{ ViewData["Title"] = "Requests"; }
+<div class="page-head"><h1>Requests</h1><p class="sub">Blood requests between verified organizations.</p></div>
+<a class="btn btn-primary btn-block mb" asp-action="Create">+ New organization request</a>
+<h2>Requests from organizations</h2>
+@if (!Model.Incoming.Any()) { <div class="card muted">No open requests from other organizations.</div> }
+@foreach (var r in Model.Incoming)
+{
+    <div class="card">
+        <div class="card-head"><h3>@r.BloodType · @r.RequiredQuantity @r.Unit</h3>@Ui.Badge(r.Status)</div>
+        <p class="meta">From @r.FromOrganization · expires @r.ExpiresAt.ToString("dd/MM")</p>
+        <div class="actions">
+            @if (r.MyResponse != null) { @Ui.Badge(r.MyResponse) }
+            <a class="btn btn-sm @(r.MyResponse == null ? "btn-navy" : "")" asp-action="Details" asp-route-id="@r.OrganizationRequestID">@(r.MyResponse == null ? "Respond" : "View")</a>
+        </div>
+    </div>
+}
+<h2>My requests</h2>
+@if (!Model.Mine.Any()) { <div class="card muted">You have not created a request yet.</div> }
+@foreach (var r in Model.Mine)
+{
+    Model.ResponseCounts.TryGetValue(r.OrganizationRequestID, out var pending);
+    <div class="card">
+        <div class="card-head"><h3>@r.BloodType · @r.RequiredQuantity @r.Unit</h3>@Ui.Badge(r.Status)</div>
+        <p class="meta">@r.AcceptedQuantity of @r.RequiredQuantity accepted · @pending pending response(s)</p>
+        <a class="btn btn-sm" asp-action="Details" asp-route-id="@r.OrganizationRequestID">Review</a>
+    </div>
+}

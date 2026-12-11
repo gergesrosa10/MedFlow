@@ -1,0 +1,13 @@
+@model Organization?
+@{ ViewData["Title"] = "Organization"; }
+<div class="page-head"><h1>Organization</h1></div>
+@if (Model == null) { <div class="alert alert-warn">Your account is not linked to an organization.</div> }
+else
+{
+    <div class="card">
+        <div class="card-head"><h3>@Model.OrganizationName</h3>@Ui.Badge(Model.OrganizationStatus == OrganizationStatus.Suspended ? "Suspended" : Model.VerificationStatus.ToString())</div>
+        @if (Model.OrganizationStatus == OrganizationStatus.Suspended) { <p class="meta">This organization is suspended. Contact an administrator.</p> }
+        else if (Model.VerificationStatus == VerificationStatus.Pending) { <p class="meta">Your registration is waiting for admin approval. The dashboard, inventory, requests and appointments unlock once it is approved.</p> }
+        else { <p class="meta">Your registration was rejected. Contact an administrator if you think this is a mistake.</p> }
+    </div>
+}

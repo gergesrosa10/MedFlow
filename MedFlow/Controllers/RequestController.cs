@@ -1,4 +1,4 @@
-﻿using MedFlow.Data;
+using MedFlow.Data;
 using MedFlow.Models;
 using MedFlow.Models.Enums;
 using MedFlow.ViewModels.Request;
@@ -11,13 +11,16 @@ using System.Security.Claims;
 
 namespace MedFlow.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Individual")]   // BR-07: only individual users create individual requests
     public class RequestController : Controller
     {
         private readonly ApplicationDbContext _context;
 
         // Used when the user does not give a "needed by" date
         private const int DefaultExpiryDays = 30;
+
+        // FR-29: configurable limit on simultaneously active requests per individual
+        private const int MaxActiveRequests = 3;
 
         public RequestController(ApplicationDbContext context)
         {
@@ -94,8 +97,8 @@ namespace MedFlow.Controllers
                         .Select(d => new DonorResponseViewModel
                         {
                             ResponseID = d.ResponseID,
-                            // NOTE: DonorProfile.UserID is the navigation to ApplicationUser (Person 1's model)
-                            DonorName =d.DonorProfile.User.FullName,
+                            // Donors stay anonymous to the requester: no personal data is shown (BR-47, FR-76)
+                            DonorName = "Donor #" + d.ResponseID,
                             ResponseStatus = d.ResponseStatus,
                             CreatedAt = d.CreatedAt,
                             UpdatedAt = d.UpdatedAt
@@ -114,7 +117,7 @@ namespace MedFlow.Controllers
         // GET: /Request/Create
         public async Task<IActionResult> Create()
         {
-            var vm = new RequestCreateViewModel();
+            var vm = new RequestCreateViewModel { QuantityUnit = "bags" };
             await FillCreateListsAsync(vm);
             return View(vm);
         }
@@ -133,6 +136,18 @@ namespace MedFlow.Controllers
             if (!await _context.MedicalFacilities.AnyAsync(f =>
                     f.FacilityID == vm.FacilityID && f.FacilityStatus == FacilityStatus.Active))
                 ModelState.AddModelError(nameof(vm.FacilityID), "Invalid medical facility.");
+
+            if (ModelState.IsValid)
+            {
+                var userId = CurrentUserId;
+                var open = _context.IndividualBloodRequests.Where(r => r.UserID == userId &&
+                    (r.RequestStatus == IndividualRequestStatus.Active || r.RequestStatus == IndividualRequestStatus.Pending
+                     || r.RequestStatus == IndividualRequestStatus.PartiallyFulfilled));
+                if (await open.CountAsync() >= MaxActiveRequests)
+                    ModelState.AddModelError("", $"You can have at most {MaxActiveRequests} active requests. Cancel or complete one first.");
+                else if (await open.AnyAsync(r => r.BloodTypeID == vm.BloodTypeID && r.FacilityID == vm.FacilityID))
+                    ModelState.AddModelError("", "You already have an active request for this blood type at this facility (possible duplicate).");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -241,6 +256,28 @@ namespace MedFlow.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Your request was updated.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        // POST: /Request/SetProgress/5 - the requester tracks how much of the need is covered
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetProgress(int id, IndividualRequestStatus status)
+        {
+            if (status != IndividualRequestStatus.PartiallyFulfilled && status != IndividualRequestStatus.Fulfilled)
+                return BadRequest();
+            var request = await _context.IndividualBloodRequests
+                .FirstOrDefaultAsync(r => r.RequestID == id && r.UserID == CurrentUserId);
+            if (request == null) return NotFound();
+            if (request.RequestStatus != IndividualRequestStatus.Active && request.RequestStatus != IndividualRequestStatus.PartiallyFulfilled)
+            {
+                TempData["Error"] = "This request is not open any more.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            request.RequestStatus = status;
+            request.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Request status updated.";
             return RedirectToAction(nameof(Details), new { id });
         }
 

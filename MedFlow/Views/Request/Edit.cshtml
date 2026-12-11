@@ -1,0 +1,22 @@
+@model MedFlow.ViewModels.Request.RequestEditViewModel
+@{ ViewData["Title"] = "Edit request"; }
+<div class="page-head"><h1>Edit request</h1><p class="sub">Request #@Model.RequestID · @Model.BloodTypeName (blood type cannot be changed)</p></div>
+<form asp-action="Edit" asp-route-id="@Model.RequestID" method="post" class="form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <input type="hidden" asp-for="RequestID" />
+    <div class="two">
+        <div><label asp-for="RequiredQuantity">Quantity</label><input asp-for="RequiredQuantity" type="number" min="1" max="100" /><span asp-validation-for="RequiredQuantity"></span></div>
+        <div><label asp-for="QuantityUnit">Unit</label><input asp-for="QuantityUnit" /><span asp-validation-for="QuantityUnit"></span></div>
+    </div>
+    <label asp-for="NeededByDate">Needed by (optional)</label>
+    <input asp-for="NeededByDate" type="date" />
+    <span asp-validation-for="NeededByDate"></span>
+    <label asp-for="FacilityID">Medical facility</label>
+    <select asp-for="FacilityID" asp-items="Model.Facilities"></select>
+    <span asp-validation-for="FacilityID"></span>
+    <label asp-for="Description">Description (optional)</label>
+    <textarea asp-for="Description"></textarea>
+    <span asp-validation-for="Description"></span>
+    <div class="actions"><button class="btn btn-primary">Save changes</button><a class="btn" asp-action="Details" asp-route-id="@Model.RequestID">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

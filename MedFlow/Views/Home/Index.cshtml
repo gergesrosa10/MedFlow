@@ -1,8 +1,61 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model MedFlow.ViewModels.Home.SearchViewModel
+@{ ViewData["Title"] = "Find blood"; }
+<div class="page-head"><h1>Find blood</h1><p class="sub">Search blood availability published by participating hospitals and blood banks.</p></div>
+
+<form method="get" asp-action="Index" class="card">
+    <span class="lbl" style="margin-top:0">Blood type needed</span>
+    @Ui.BloodChips(Model.BloodTypes, "bloodTypeId", Model.BloodTypeID?.ToString(), includeAny: true)
+    <label for="location">Location or facility</label>
+    <input type="text" id="location" name="location" value="@Model.Location" placeholder="e.g. Assiut" />
+    <button class="btn btn-navy btn-block mt">Search availability</button>
+</form>
+
+@if (Model.Searched || Model.Results.Any())
+{
+    <h2>@(Model.Searched ? "Results" : "Participating facilities")</h2>
+}
+@foreach (var r in Model.Results)
+{
+    <div class="card">
+        <div class="card-head">
+            <h3>@r.Name</h3>
+            <span class="badge b-navy">Participating</span>
+        </div>
+        <p class="meta">@r.Type@(r.Location != null ? " · " + r.Location : "")@(r.OpenSlots is > 0 ? $" · {r.OpenSlots} open donation slot(s)" : "")</p>
+        @foreach (var l in r.Lines)
+        {
+            <div class="card-head" style="padding:.25rem 0">
+                <div><b>@l.BloodType</b>@(l.Quantity != null ? $" · {l.Quantity} {l.Unit}" : "")
+                    <span class="muted small"> · Updated @Ui.Ago(l.UpdatedAt)</span></div>
+                @if (l.Stale) { <span class="badge b-red" title="Not updated for more than @Model.StaleDays days">Outdated</span> }
+                else if (l.Status != null) { @Ui.Badge(l.Status) }
+            </div>
+            @if (l.Stale) { <p class="small muted" style="margin:0">This record is old and is not confirmed current availability. Please check with the facility.</p> }
+        }
+        <div class="actions"><a class="btn btn-sm" asp-action="Details" asp-route-id="@r.OrganizationID">Details</a></div>
+    </div>
+}
+@foreach (var f in Model.External)
+{
+    <div class="card">
+        <div class="card-head"><h3>@f.Name</h3><span class="badge b-gray">External facility</span></div>
+        <p class="meta">@f.Location · @f.Address</p>
+        <p class="small muted" style="margin:0">Not registered on MedFlow. No live availability or appointments are shown for this facility.</p>
+    </div>
+}
+@if (Model.Searched && !Model.Results.Any() && !Model.External.Any())
+{
+    <div class="card muted">No participating facility has published matching availability. Try another blood type or location, or create a request.</div>
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="mt">
+    @if (User.IsInRole("Individual"))
+    {
+        <a class="btn btn-primary btn-block" asp-controller="Request" asp-action="Create">Create blood request</a>
+    }
+    else
+    {
+        <a class="btn btn-primary btn-block" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Request/Create">Sign in to create a blood request</a>
+    }
 </div>
+<p class="disclaimer">Availability is entered by each organization and may change. Final eligibility and compatibility are decided by medical professionals.</p>

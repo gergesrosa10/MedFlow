@@ -7,20 +7,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using MedFlow.Services;
 
 namespace MedFlow.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Organization")]   // FR-72: only organization users manage inventory
     public class InventoryController : Controller
     {
         private readonly ApplicationDbContext _context;
 
-        // Quantity below this number is shown as "Limited"
-        private const int LimitedThreshold = 10;
+        private readonly NotificationService _notes;
+        private readonly int _limitedThreshold;
 
-        public InventoryController(ApplicationDbContext context)
+        public InventoryController(ApplicationDbContext context, NotificationService notes, IConfiguration config)
         {
             _context = context;
+            _notes = notes;
+            // Quantity below this number is shown as "Limited" (FR-69: configurable threshold)
+            _limitedThreshold = config.GetValue("Inventory:LowStockThreshold", 10);
         }
 
         private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -39,10 +43,10 @@ namespace MedFlow.Controllers
                 .FirstOrDefaultAsync();
         }
 
-        private static AvailabilityStatus CalculateStatus(int quantity)
+        private AvailabilityStatus CalculateStatus(int quantity)
         {
             if (quantity <= 0) return AvailabilityStatus.Unavailable;
-            if (quantity < LimitedThreshold) return AvailabilityStatus.Limited;
+            if (quantity < _limitedThreshold) return AvailabilityStatus.Limited;
             return AvailabilityStatus.Available;
         }
 
@@ -53,6 +57,17 @@ namespace MedFlow.Controllers
                 .OrderBy(b => b.BloodTypeName)
                 .Select(b => new SelectListItem(b.BloodTypeName, b.BloodTypeID.ToString()))
                 .ToListAsync();
+        }
+
+        // FR-110: in-platform low-stock alert (one unread alert per blood type at a time)
+        private async Task AlertIfLowAsync(int orgId, int bloodTypeId, AvailabilityStatus status, int quantity)
+        {
+            if (status == AvailabilityStatus.Available) return;
+            var name = await _context.BloodTypes.Where(b => b.BloodTypeID == bloodTypeId).Select(b => b.BloodTypeName).FirstAsync();
+            var title = $"{name} is {status}";
+            var duplicate = await _context.Notifications.AnyAsync(n => n.OrganizationID == orgId && !n.IsRead && n.Title == title);
+            if (!duplicate)
+                _notes.ToOrganization(orgId, title, $"Stock of {name} is {quantity}, below the threshold of {_limitedThreshold}.", "LowStock");
         }
 
         // GET: /Inventory
@@ -127,6 +142,7 @@ namespace MedFlow.Controllers
             };
 
             _context.BloodInventories.Add(inventory);
+            await AlertIfLowAsync(orgId.Value, vm.BloodTypeID.Value, inventory.AvailabilityStatus, inventory.AvailableQuantity);
             await _context.SaveChangesAsync();
 
             TempData["Message"] = "Blood type added to your inventory.";
@@ -185,6 +201,7 @@ namespace MedFlow.Controllers
             inventory.AvailabilityStatus = CalculateStatus(vm.AvailableQuantity.Value);
             inventory.LastUpdatedAt = DateTime.UtcNow;
 
+            await AlertIfLowAsync(orgId.Value, inventory.BloodTypeID, inventory.AvailabilityStatus, inventory.AvailableQuantity);
             await _context.SaveChangesAsync();
 
             TempData["Message"] = "Inventory updated.";

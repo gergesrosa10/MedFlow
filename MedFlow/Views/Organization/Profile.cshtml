@@ -1,0 +1,10 @@
+@model MedFlow.ViewModels.Org.OrgProfileViewModel
+@{ ViewData["Title"] = "Organization profile"; var canEdit = (bool)(ViewData["CanEdit"] ?? false); }
+<div class="page-head"><h1>Organization profile</h1><p class="sub">@Model.Type · @Model.Email · License @Model.LicenseNumber</p></div>
+<form asp-action="Profile" method="post" class="card form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <label asp-for="OrganizationName"></label><input asp-for="OrganizationName" disabled="@(!canEdit)" /><span asp-validation-for="OrganizationName"></span>
+    <label asp-for="Address"></label><input asp-for="Address" disabled="@(!canEdit)" /><span asp-validation-for="Address"></span>
+    @if (canEdit) { <button class="btn btn-primary mt">Save profile</button> } else { <p class="hint">Only organization owners and admins can edit the profile.</p> }
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

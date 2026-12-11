@@ -1,18 +1,18 @@
 @model MedFlow.ViewModels.DonorProfile.DonorProfileFormViewModel
-<h2>Donor profile</h2>
-@if (TempData["Message"] != null) { <div class="alert alert-info">@TempData["Message"]</div> }
-@if (TempData["DevLink"] != null) { <a href="@TempData["DevLink"]">Development link: continue</a> }
-<p>A donor profile is not proof of medical eligibility.</p>
-<form asp-action="Save" method="post" style="max-width:420px">
-  <label class="form-label">Blood type</label>
-  <select asp-for="BloodTypeID" asp-items="Model.BloodTypes" class="form-select"><option value="">Choose</option></select>
-  <span asp-validation-for="BloodTypeID" class="text-danger d-block"></span>
-  <button class="btn btn-danger mt-2">Save</button>
-</form>
-@if (ViewData["Status"] != null)
+@{ ViewData["Title"] = "Donor profile"; var status = ViewData["Status"] as DonorStatus?; }
+<div class="page-head"><h1>Donor profile</h1><p class="sub">Optional. Lets you respond to blood requests and book donation slots.</p></div>
+@if (status != null)
 {
-  <form asp-action="ToggleStatus" method="post" class="mt-3">
-    <span>Status: @ViewData["Status"]</span>
-    <button class="btn btn-outline-secondary">Change</button>
-  </form>
+    <div class="card card-head">
+        <div><h3>Donor profile @(status == DonorStatus.Active ? "active" : "inactive")</h3><p class="meta" style="margin:0">Turn it off to stop seeing requests.</p></div>
+        <form asp-action="ToggleStatus" method="post" class="switch @(status == DonorStatus.Active ? "on" : "")"><button type="submit" aria-label="Toggle donor profile"></button></form>
+    </div>
 }
+<form asp-action="Save" method="post" class="card form-card" novalidate>
+    <span class="lbl" style="margin-top:0">Blood type</span>
+    @Ui.BloodChips(Model.BloodTypes, "BloodTypeID", Model.BloodTypeID?.ToString())
+    <span asp-validation-for="BloodTypeID"></span>
+    <p class="disclaimer">A donor profile is not proof of medical eligibility. Medical professionals decide eligibility.</p>
+    <button class="btn btn-primary">@(status == null ? "Create donor profile" : "Save changes")</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

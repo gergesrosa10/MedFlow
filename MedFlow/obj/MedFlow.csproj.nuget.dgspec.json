@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\ITC\\OneDrive\\Documents\\GitHub\\MedFlow\\MedFlow\\MedFlow.csproj": {}
+    "C:\\Users\\feloa\\Downloads\\medflow\\MedFlow\\MedFlow.csproj": {}
   },
   "projects": {
-    "C:\\Users\\ITC\\OneDrive\\Documents\\GitHub\\MedFlow\\MedFlow\\MedFlow.csproj": {
+    "C:\\Users\\feloa\\Downloads\\medflow\\MedFlow\\MedFlow.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\ITC\\OneDrive\\Documents\\GitHub\\MedFlow\\MedFlow\\MedFlow.csproj",
+        "projectUniqueName": "C:\\Users\\feloa\\Downloads\\medflow\\MedFlow\\MedFlow.csproj",
         "projectName": "MedFlow",
-        "projectPath": "C:\\Users\\ITC\\OneDrive\\Documents\\GitHub\\MedFlow\\MedFlow\\MedFlow.csproj",
-        "packagesPath": "C:\\Users\\ITC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\ITC\\OneDrive\\Documents\\GitHub\\MedFlow\\MedFlow\\obj\\",
+        "projectPath": "C:\\Users\\feloa\\Downloads\\medflow\\MedFlow\\MedFlow.csproj",
+        "packagesPath": "C:\\Users\\feloa\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\feloa\\Downloads\\medflow\\MedFlow\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\ITC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\feloa\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],

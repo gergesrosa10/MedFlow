@@ -1,55 +1,17 @@
 @model List<MedFlow.ViewModels.Inventory.InventoryListViewModel>
-@using MedFlow.Models.Enums
-@{
-    ViewData["Title"] = "Blood inventory";
-    var lowCount = Model.Count(i => i.AvailabilityStatus != AvailabilityStatus.Available);
-}
-
-<h2>Blood inventory</h2>
-
-@if (TempData["Message"] != null)
+@{ ViewData["Title"] = "Inventory"; var lowCount = Model.Count(i => i.AvailabilityStatus != AvailabilityStatus.Available); }
+<div class="page-head"><h1>Inventory</h1><p class="sub">Manage your blood stock. You are responsible for keeping it accurate.</p></div>
+<a asp-action="Create" class="btn btn-navy btn-block mb">+ Add stock</a>
+@if (lowCount > 0) { <div class="alert alert-warn">@lowCount blood type(s) are limited or unavailable.</div> }
+@if (!Model.Any()) { <div class="card muted">No inventory records yet.</div> }
+<div class="list-grid">
+@foreach (var i in Model)
 {
-    <div class="alert alert-info">@TempData["Message"]</div>
+    <div class="card">
+        <div class="card-head"><h3>@i.BloodTypeName</h3>@Ui.Badge(i.AvailabilityStatus)</div>
+        <p class="meta">@i.AvailableQuantity @i.QuantityUnit · Updated @Ui.Ago(i.LastUpdatedAt)</p>
+        <a asp-action="Edit" asp-route-id="@i.InventoryID" class="btn btn-sm">Update</a>
+    </div>
 }
-
-@if (lowCount > 0)
-{
-    <div class="alert alert-warning">@lowCount blood type(s) are low or unavailable.</div>
-}
-
-<a asp-action="Create" class="btn btn-danger mb-3">Add blood type</a>
-
-@if (!Model.Any())
-{
-    <p>No inventory records yet.</p>
-}
-else
-{
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>Blood type</th>
-                <th>Quantity</th>
-                <th>Status</th>
-                <th>Last updated (UTC)</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var i in Model)
-            {
-                <tr>
-                    <td>@i.BloodTypeName</td>
-                    <td>@i.AvailableQuantity @i.QuantityUnit</td>
-                    <td>
-                        <span class="badge @(i.AvailabilityStatus == AvailabilityStatus.Available ? "bg-success"
-                                           : i.AvailabilityStatus == AvailabilityStatus.Limited ? "bg-warning text-dark"
-                                           : "bg-danger")">@i.AvailabilityStatus</span>
-                    </td>
-                    <td>@i.LastUpdatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td><a asp-action="Edit" asp-route-id="@i.InventoryID" class="btn btn-sm btn-outline-secondary">Edit</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+</div>
+<a class="btn btn-outline-navy btn-block mt" asp-controller="Organization" asp-action="PublicSettings">Public visibility settings</a>

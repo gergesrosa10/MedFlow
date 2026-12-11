@@ -1,0 +1,14 @@
+@model MedFlow.ViewModels.Org.SlotFormViewModel
+@{ ViewData["Title"] = Model.SlotID == 0 ? "New slot" : "Edit slot"; }
+<div class="page-head"><h1>@(Model.SlotID == 0 ? "New slot" : "Edit slot")</h1><p class="sub">Donors can book up to the capacity you set.</p></div>
+<form asp-action="@(Model.SlotID == 0 ? "Create" : "Edit")" asp-route-id="@(Model.SlotID == 0 ? null : Model.SlotID)" method="post" class="card form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <label asp-for="AppointmentDate"></label><input asp-for="AppointmentDate" type="date" /><span asp-validation-for="AppointmentDate"></span>
+    <div class="two">
+        <div><label asp-for="StartTime"></label><input asp-for="StartTime" type="time" /><span asp-validation-for="StartTime"></span></div>
+        <div><label asp-for="EndTime"></label><input asp-for="EndTime" type="time" /><span asp-validation-for="EndTime"></span></div>
+    </div>
+    <label asp-for="Capacity"></label><input asp-for="Capacity" type="number" min="1" /><span asp-validation-for="Capacity"></span>
+    <div class="actions mt"><button class="btn btn-primary">Save slot</button><a class="btn" asp-action="Index">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

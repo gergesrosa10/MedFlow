@@ -1,0 +1,47 @@
+@model MedFlow.ViewModels.Org.OrgRequestDetailsViewModel
+@{ ViewData["Title"] = "Organization request"; var open = Model.Status is OrganizationRequestStatus.Active or OrganizationRequestStatus.PartiallyFulfilled; }
+<div class="page-head"><h1>Request #@Model.OrganizationRequestID</h1><p class="sub">From @Model.FromOrganization</p></div>
+<div class="card">
+    <div class="card-head"><h3>@Model.BloodType · @Model.RequiredQuantity @Model.Unit</h3>@Ui.Badge(Model.Status)</div>
+    <p class="meta" style="margin:0">@Model.AcceptedQuantity of @Model.RequiredQuantity @Model.Unit accepted · expires @Model.ExpiresAt.ToString("dd/MM/yyyy")</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="mt">@Model.Description</p> }
+</div>
+@if (Model.IsOwner)
+{
+    <h2>Responses</h2>
+    @if (!Model.Responses.Any()) { <div class="card muted">No responses yet.</div> }
+    @foreach (var r in Model.Responses)
+    {
+        <div class="card">
+            <div class="card-head"><h3>@r.Organization</h3>@Ui.Badge(r.Status)</div>
+            <p class="meta">Can provide @r.OfferedQuantity @r.Unit · @Ui.Ago(r.CreatedAt)</p>
+            @if (r.Status == OrganizationResponseStatus.Pending && open)
+            {
+                <div class="actions">
+                    <form asp-action="Decide" method="post"><input type="hidden" name="responseId" value="@r.ResponseID" /><button name="accept" value="true" class="btn btn-sm btn-navy">Accept</button></form>
+                    <form asp-action="Decide" method="post"><input type="hidden" name="responseId" value="@r.ResponseID" /><button name="accept" value="false" class="btn btn-sm">Reject</button></form>
+                </div>
+            }
+        </div>
+    }
+    @if (open) { <form asp-action="Cancel" asp-route-id="@Model.OrganizationRequestID" method="post" onsubmit="return confirm('Cancel this request?');"><button class="btn">Cancel request</button></form> }
+}
+else if (Model.MyResponse != null && Model.MyResponse.Status != OrganizationResponseStatus.Withdrawn)
+{
+    <div class="card">
+        <div class="card-head"><h3>Your response</h3>@Ui.Badge(Model.MyResponse.Status)</div>
+        <p class="meta">You offered @Model.MyResponse.OfferedQuantity @Model.MyResponse.Unit.</p>
+        @if (Model.MyResponse.Status == OrganizationResponseStatus.Pending)
+        { <form asp-action="Withdraw" method="post"><input type="hidden" name="responseId" value="@Model.MyResponse.ResponseID" /><button class="btn btn-sm">Withdraw</button></form> }
+    </div>
+}
+else if (open)
+{
+    <form asp-action="Respond" asp-route-id="@Model.OrganizationRequestID" method="post" class="card form-card">
+        <label for="offeredQuantity">Quantity you can provide (@Model.Unit)</label>
+        <input type="number" id="offeredQuantity" name="offeredQuantity" min="1" max="@Model.RequiredQuantity" required />
+        <p class="disclaimer">Coordinate any transfer through your medical and regulatory procedures.</p>
+        <button class="btn btn-navy">Send response</button>
+    </form>
+}
+<p class="mt"><a asp-action="Index">← All requests</a></p>

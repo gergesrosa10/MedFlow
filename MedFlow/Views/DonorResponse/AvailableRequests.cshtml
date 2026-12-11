@@ -1,0 +1,47 @@
+@model List<MedFlow.ViewModels.DonorResponse.AvailableRequestViewModel>
+@{
+    ViewData["Title"] = "Donate";
+    var hasProfile = (bool)ViewData["HasProfile"]!;
+    var active = (bool)ViewData["DonorActive"]!;
+}
+<div class="page-head"><h1>Donate</h1><p class="sub">Respond to requests or book a donation slot.</p></div>
+@if (!hasProfile)
+{
+    <div class="card"><h3>Create a donor profile</h3><p class="meta">You need an active donor profile to see requests and book slots.</p><a class="btn btn-primary" asp-controller="DonorProfile" asp-action="Index">Create donor profile</a></div>
+}
+else
+{
+    <div class="card card-head">
+        <div><h3>Donor profile @(active ? "active" : "inactive")</h3><p class="meta" style="margin:0">Blood type: @ViewData["DonorBloodType"] · <a asp-controller="DonorProfile" asp-action="Index">edit</a></p></div>
+        <form asp-controller="DonorProfile" asp-action="ToggleStatus" method="post" class="switch @(active ? "on" : "")"><input type="hidden" name="returnTo" value="donate" /><button type="submit" aria-label="Toggle donor profile"></button></form>
+    </div>
+}
+@if (hasProfile && !active) { <div class="alert alert-warn">Your donor profile is inactive. Turn it on to see requests.</div> }
+@if (active)
+{
+    <h2>Requests you can help with</h2>
+    @if (!Model.Any()) { <div class="card muted">No active requests for your blood type right now.</div> }
+    @foreach (var r in Model)
+    {
+        var interested = r.MyResponseStatus == DonorResponseStatus.Interested;
+        <div class="card">
+            <div class="card-head"><h3>@r.BloodTypeName · @r.RequiredQuantity @r.QuantityUnit</h3>@if (interested) { @Ui.Badge("Interested") } else { @Ui.Badge("Active") }</div>
+            <p class="meta">@r.FacilityName@(r.NeededByDate != null ? " · needed by " + Ui.Date(r.NeededByDate) : "")</p>
+            @if (!string.IsNullOrWhiteSpace(r.Description)) { <p class="small">@r.Description</p> }
+            <div class="actions">
+                @if (interested)
+                {
+                    <form asp-action="Withdraw" method="post"><input type="hidden" name="responseId" value="@r.ResponseID" /><button class="btn btn-sm">Withdraw</button></form>
+                }
+                else
+                {
+                    <form asp-action="Interested" method="post"><input type="hidden" name="requestId" value="@r.RequestID" /><button class="btn btn-sm btn-navy">I'm interested</button></form>
+                }
+                <a class="btn btn-sm" asp-controller="Report" asp-action="Create" asp-route-requestId="@r.RequestID">Report</a>
+            </div>
+        </div>
+    }
+    <a class="btn btn-navy btn-block mt" asp-controller="Appointment" asp-action="Book">Book a donation slot</a>
+    <a class="btn btn-block mt" asp-controller="Appointment" asp-action="Index">My appointments</a>
+}
+<p class="disclaimer">Interest is not confirmation of eligibility. Medical professionals decide eligibility.</p>

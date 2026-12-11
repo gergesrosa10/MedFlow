@@ -30,10 +30,14 @@ public class ReportController(ApplicationDbContext db, UserManager<ApplicationUs
             ModelState.AddModelError("", "Request not found.");
         if (!ModelState.IsValid) return View(m);
 
-        db.Add(new Report { ReporterUserID = me, ReportedUserID = m.ReportedUserID, RequestID = m.RequestID,
-            ReportType = m.ReportType, Description = m.Description });
+        // When a request is reported, the request owner becomes the reported account so admins can act on it.
+        var reportedUser = m.ReportedUserID;
+        if (m.RequestID != null && reportedUser == null)
+            reportedUser = await db.Set<IndividualBloodRequest>().Where(r => r.RequestID == m.RequestID).Select(r => (int?)r.UserID).FirstOrDefaultAsync();
+        db.Add(new Report { ReporterUserID = me, ReportedUserID = reportedUser, RequestID = m.RequestID,
+            ReportType = m.ReportType, Description = m.Description, ReportStatus = ReportStatus.Pending, CreatedAt = DateTime.UtcNow });
         await db.SaveChangesAsync();
-        TempData["Message"] = "Report sent.";
+        TempData["Success"] = "Report sent. An administrator will review it.";
         return RedirectToAction("Index", "Home");
     }
 }

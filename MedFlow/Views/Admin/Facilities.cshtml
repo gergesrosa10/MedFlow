@@ -1,0 +1,15 @@
+@model List<MedFlow.Models.MedicalFacility>
+@{ ViewData["Title"] = "Facilities"; }
+<div class="page-head"><h1>Facilities</h1><p class="sub">Directory of real-world facilities. Individuals pick one when they create a request.</p></div>
+<a class="btn btn-navy btn-block mb" asp-action="FacilityCreate">+ Add facility</a>
+@foreach (var f in Model)
+{
+    <div class="card">
+        <div class="card-head"><h3>@f.FacilityName</h3><div>@Ui.Badge(f.FacilityStatus) @(f.IsRegisteredOnPlatform ? Ui.Badge("Participating") : Ui.Badge("External"))</div></div>
+        <p class="meta">@Ui.Label(f.FacilityType) · @f.Location · @f.Address</p>
+        <div class="actions">
+            <a class="btn btn-sm" asp-action="FacilityEdit" asp-route-id="@f.FacilityID">Edit</a>
+            <form asp-action="FacilityToggle" asp-route-id="@f.FacilityID" method="post"><button class="btn btn-sm">@(f.FacilityStatus == FacilityStatus.Active ? "Deactivate" : "Activate")</button></form>
+        </div>
+    </div>
+}

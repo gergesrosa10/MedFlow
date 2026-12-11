@@ -1,0 +1,13 @@
+@model MedFlow.ViewModels.Admin.FacilityFormViewModel
+@{ ViewData["Title"] = Model.FacilityID == 0 ? "Add facility" : "Edit facility"; }
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+<form asp-action="@(Model.FacilityID == 0 ? "FacilityCreate" : "FacilityEdit")" asp-route-id="@(Model.FacilityID == 0 ? null : Model.FacilityID)" method="post" class="card form-card" novalidate>
+    <div asp-validation-summary="ModelOnly"></div>
+    <label asp-for="FacilityName"></label><input asp-for="FacilityName" /><span asp-validation-for="FacilityName"></span>
+    <label asp-for="FacilityType">Type</label>
+    <select asp-for="FacilityType" asp-items="Html.GetEnumSelectList<FacilityType>()"></select>
+    <label asp-for="Location"></label><input asp-for="Location" /><span asp-validation-for="Location"></span>
+    <label asp-for="Address"></label><input asp-for="Address" /><span asp-validation-for="Address"></span>
+    <div class="actions mt"><button class="btn btn-primary">Save</button><a class="btn" asp-action="Facilities">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

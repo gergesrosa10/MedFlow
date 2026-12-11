@@ -1,4 +1,4 @@
-﻿using MedFlow.Models;
+using MedFlow.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +47,9 @@ namespace MedFlow.Data
         // Reports
         public DbSet<Report> Reports { get; set; }
 
+        // Admin audit trail
+        public DbSet<AdminActionLog> AdminActionLogs { get; set; }
+
         // Hospital Settings
         public DbSet<HospitalPublicSettings> HospitalPublicSettings { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
@@ -56,6 +59,11 @@ namespace MedFlow.Data
             builder.Entity<OrganizationUser>()
                 .HasIndex(ou => new { ou.OrganizationID, ou.UserID })
                 .IsUnique();
+
+            builder.Entity<DonorProfile>().HasIndex(d => d.UserID).IsUnique();
+            builder.Entity<DonorResponse>().HasIndex(d => new { d.RequestID, d.DonorProfileID }).IsUnique();
+            builder.Entity<BloodInventory>().HasIndex(i => new { i.OrganizationID, i.BloodTypeID }).IsUnique();
+            builder.Entity<HospitalPublicSettings>().HasIndex(s => s.OrganizationID).IsUnique();
 
             builder.Entity<DonorResponse>()
                 .HasOne(dr => dr.Request)

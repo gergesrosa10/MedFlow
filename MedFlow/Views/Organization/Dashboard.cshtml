@@ -1,0 +1,39 @@
+@model MedFlow.ViewModels.Org.DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="page-head"><h1>Dashboard</h1><p class="sub">@Model.OrganizationName · Inventory overview</p></div>
+<div class="stats">
+    <div class="stat"><b>@Model.Available</b><span>Available</span></div>
+    <div class="stat"><b>@Model.Limited</b><span>Limited</span></div>
+    <div class="stat"><b>@Model.Unavailable</b><span>Unavailable</span></div>
+</div>
+<h2>Low-stock alerts</h2>
+@if (!Model.LowStock.Any()) { <div class="card muted">No low-stock alerts. Stock below @Model.Threshold units is marked Limited.</div> }
+@foreach (var l in Model.LowStock)
+{
+    <div class="card">
+        <div class="card-head"><h3>@l.BloodType is @l.Status</h3><span class="badge b-red">Low stock</span></div>
+        <p class="meta">@l.Quantity @l.Unit · below threshold of @Model.Threshold</p>
+        <a class="btn btn-sm" asp-controller="Inventory" asp-action="Index">Update stock</a>
+    </div>
+}
+<h2>Requests from organizations</h2>
+@if (!Model.Incoming.Any()) { <div class="card muted">No open requests from other organizations.</div> }
+@foreach (var r in Model.Incoming)
+{
+    <div class="card" data-dismissable>
+        <div class="card-head"><h3>@r.BloodType · @r.RequiredQuantity @r.Unit</h3>@Ui.Badge(r.Status)</div>
+        <p class="meta">From @r.FromOrganization</p>
+        <div class="actions">
+            @if (r.MyResponse != null) { @Ui.Badge(r.MyResponse) <a class="btn btn-sm" asp-controller="OrgRequest" asp-action="Details" asp-route-id="@r.OrganizationRequestID">View</a> }
+            else
+            {
+                <a class="btn btn-sm btn-navy" asp-controller="OrgRequest" asp-action="Details" asp-route-id="@r.OrganizationRequestID">Respond</a>
+                <button type="button" class="btn btn-sm" data-dismiss>Ignore</button>
+            }
+        </div>
+    </div>
+}
+<div class="actions mt">
+    <a class="btn btn-outline-navy" asp-action="PublicSettings">Public visibility settings</a>
+    <a class="btn" asp-action="Profile">Organization profile</a>
+</div>

@@ -1,15 +1,13 @@
 @model List<MedFlow.Models.ApplicationUser>
-<h2>Users</h2>
-<a asp-action="Reports">Reports</a>
-<table class="table">
+@{ ViewData["Title"] = "Users"; var admins = (HashSet<int>)ViewData["Admins"]!; }
+<div class="page-head"><h1>Users</h1><p class="sub">Suspend or reactivate accounts when necessary.</p></div>
+<div class="table-wrap"><table class="tbl">
   <tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr>
   @foreach (var u in Model)
   {
-    var next = u.AccountStatus == MedFlow.Models.Enums.AccountStatus.Active ? "Suspended" : "Active";
-    <tr><td>@u.FullName</td><td>@u.Email</td><td>@u.AccountStatus</td>
-      <td><form asp-action="SetStatus" method="post">
-        <input type="hidden" name="id" value="@u.Id" />
-        <button name="status" value="@next" class="btn btn-sm btn-outline-danger">Set @next</button>
-      </form></td></tr>
+    var next = u.AccountStatus == AccountStatus.Active ? "Suspended" : "Active";
+    <tr><td>@u.FullName</td><td>@u.Email</td><td>@Ui.Badge(u.AccountStatus)</td>
+      <td>@if (!admins.Contains(u.Id)) {
+        <form asp-action="SetStatus" method="post"><input type="hidden" name="id" value="@u.Id" /><button name="status" value="@next" class="btn btn-sm">@(next == "Suspended" ? "Suspend" : "Reactivate")</button></form> } else { <span class="muted small">Admin</span> }</td></tr>
   }
-</table>
+</table></div>

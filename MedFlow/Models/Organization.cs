@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using MedFlow.Models.Enums;
 
 namespace MedFlow.Models
@@ -17,6 +17,9 @@ namespace MedFlow.Models
 
         [Required, MaxLength(500)]
         public string Address { get; set; } = null!;
+
+        [MaxLength(100)]
+        public string? LicenseNumber { get; set; }
 
         // FK -> MedicalFacility
         public int FacilityID { get; set; }

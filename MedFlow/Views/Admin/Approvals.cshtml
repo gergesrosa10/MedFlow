@@ -1,0 +1,48 @@
+@model MedFlow.ViewModels.Admin.ApprovalsViewModel
+@{ ViewData["Title"] = "Admin"; }
+<div class="page-head"><h1>Admin</h1></div>
+<div class="stats">
+    <div class="stat"><b>@Model.PendingApprovals</b><span>Pending approvals</span></div>
+    <div class="stat"><b>@Model.OpenReports</b><span>Open reports</span></div>
+    <div class="stat"><b>@Model.Facilities</b><span>Facilities</span></div>
+</div>
+<h2>Organization approvals</h2>
+@if (!Model.Pending.Any()) { <div class="card muted">No organizations are waiting for approval.</div> }
+@foreach (var o in Model.Pending)
+{
+    <div class="card">
+        <div class="card-head"><h3>@o.OrganizationName</h3>@Ui.Badge("Pending")</div>
+        <p class="meta">@Ui.Label(o.OrganizationType) · License @o.LicenseNumber · submitted @o.CreatedAt.ToString("dd/MM")<br />@o.Address</p>
+        <div class="actions">
+            <form asp-action="Decide" method="post"><input type="hidden" name="id" value="@o.OrganizationID" /><button name="approve" value="true" class="btn btn-sm btn-navy">Approve</button></form>
+            <form asp-action="Decide" method="post"><input type="hidden" name="id" value="@o.OrganizationID" /><button name="approve" value="false" class="btn btn-sm">Reject</button></form>
+        </div>
+    </div>
+}
+<h2>Reports</h2>
+@if (!Model.Reports.Any()) { <div class="card muted">No open reports.</div> }
+@foreach (var r in Model.Reports)
+{
+    <div class="card">
+        <div class="card-head"><h3>@r.ReportType</h3>@Ui.Badge(r.ReportStatus)</div>
+        <p class="meta">@(r.RequestID != null ? "Request #" + r.RequestID + " · " : "")reported @r.CreatedAt.ToString("dd/MM")</p>
+        <div class="actions">
+            <form asp-controller="AdminUsers" asp-action="ReviewReport" method="post"><input type="hidden" name="id" value="@r.ReportID" /><input type="hidden" name="returnTo" value="approvals" /><button name="status" value="Reviewed" class="btn btn-sm btn-navy">Review</button></form>
+            <form asp-controller="AdminUsers" asp-action="ReviewReport" method="post"><input type="hidden" name="id" value="@r.ReportID" /><input type="hidden" name="returnTo" value="approvals" /><button name="status" value="Rejected" class="btn btn-sm">Dismiss</button></form>
+        </div>
+    </div>
+}
+<h2>Participating organizations</h2>
+@if (!Model.Approved.Any()) { <div class="card muted">No approved organizations yet.</div> }
+@foreach (var o in Model.Approved)
+{
+    <div class="card card-head">
+        <div><h3>@o.OrganizationName</h3><p class="meta" style="margin:0">@Ui.Label(o.OrganizationType)</p></div>
+        <div class="actions" style="margin:0">@Ui.Badge(o.OrganizationStatus)
+            <form asp-action="SetOrganizationStatus" method="post"><input type="hidden" name="id" value="@o.OrganizationID" />
+                <button name="status" value="@(o.OrganizationStatus == OrganizationStatus.Active ? "Suspended" : "Active")" class="btn btn-sm">@(o.OrganizationStatus == OrganizationStatus.Active ? "Suspend" : "Reactivate")</button></form></div>
+    </div>
+}
+<h2>Recent admin activity</h2>
+@if (!Model.Recent.Any()) { <div class="card muted">No admin actions recorded yet.</div> }
+@foreach (var l in Model.Recent) { <p class="small muted" style="margin:.2rem 0">@l.CreatedAt.ToString("dd/MM HH:mm") · @l.Action @l.Target</p> }
