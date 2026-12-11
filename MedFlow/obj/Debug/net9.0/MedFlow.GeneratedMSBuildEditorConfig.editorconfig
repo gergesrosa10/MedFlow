@@ -17,85 +17,85 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = MedFlow
 build_property.RootNamespace = MedFlow
-build_property.ProjectDir = C:\project_VS\MedFlow\MedFlow\
+build_property.ProjectDir = C:\Users\ITC\OneDrive\Documents\GitHub\MedFlow\MedFlow\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\project_VS\MedFlow\MedFlow
+build_property.MSBuildProjectDirectory = C:\Users\ITC\OneDrive\Documents\GitHub\MedFlow\MedFlow
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 9.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/project_VS/MedFlow/MedFlow/Areas/Identity/Pages/_ViewStart.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Areas/Identity/Pages/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Account/ForgotPassword.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Account/ForgotPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Account/Login.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Account/Profile.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Account/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxQcm9maWxlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Account/Register.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Account/ResetPassword.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Account/ResetPassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWNjb3VudFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/AdminUsers/Index.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/AdminUsers/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5Vc2Vyc1xJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/AdminUsers/Reports.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/AdminUsers/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5Vc2Vyc1xSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/DonorProfile/Index.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/DonorProfile/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRG9ub3JQcm9maWxlXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Home/Index.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Home/Privacy.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Report/Create.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Report/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVwb3J0XENyZWF0ZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Shared/Error.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Shared/_LoginPartial.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Shared/_LoginPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Mb2dpblBhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/_ViewImports.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/_ViewStart.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/project_VS/MedFlow/MedFlow/Views/Shared/_Layout.cshtml]
+[C:/Users/ITC/OneDrive/Documents/GitHub/MedFlow/MedFlow/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-er688iajhb
